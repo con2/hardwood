@@ -275,7 +275,7 @@ Below it, for invitees who have accepted their invitation, a big red Danger Zone
 
 The Players view is accessible by GMs only.
 
-It shows invitees as a table, filterable by invitee status, character group and the state (no response, in progress, completed) of the sign-up, flagging and practical surveys.
+It shows invitees as a table, filterable by invitee status, character group and the state (no response, in progress, completed) of the sign-up, flagging and practical surveys. Once the casting is completed, the list opens filtered to SELECTED invitees unless a status filter ("all" included) is chosen.
 
 Columns (final order pending until we see the field; make sure it's not a big deal to reorder these in code; eg. `DataTable` columns list is fine as long as its order is not depended on elsewhere).
 
@@ -345,7 +345,7 @@ Accessible by GMs only, via a link from the Players view. Not shown in the app b
 
 Only the flags of invitees who have marked their flagging completed are counted or shown; until then a flagger's flags stay private to them, as an incomplete vetting response does.
 
-Shows a summary table with per-person totals of flags received and given by colour and the number of mutual greens. Clicking a person opens the Flags tab of their Player detail view: their inbound and outbound flags as lists, with mutual greens highlighted. Withdrawn invitees are included and marked as such. Both views filter by casting status: all, not selected omitted, or selected only; the filter applies to the people listed and to the flags counted. If SELECTED players have flagged one another red (one way is enough), the summary shows a danger banner listing them, whatever the filter. Likewise, if a SELECTED player has designated as their safety player (the `safety` flag) someone who is not SELECTED, the summary shows a warning banner listing them, whatever the filter.
+Shows a summary table with per-person totals of flags received and given by colour and the number of mutual greens. Clicking a person opens the Flags tab of their Player detail view: their inbound and outbound flags as lists, with mutual greens highlighted. Withdrawn invitees are included and marked as such. Both views filter by casting status: all, not selected omitted, or selected only; the filter applies to the people listed and to the flags counted. Once the casting is completed, the summary opens with selected only unless a filter is chosen. If SELECTED players have flagged one another red (one way is enough), the summary shows a danger banner listing them, whatever the filter. Likewise, if a SELECTED player has designated as their safety player (the `safety` flag) someone who is not SELECTED, the summary shows a warning banner listing them, whatever the filter.
 
 ### Structure
 

@@ -101,6 +101,9 @@ Status changes while the casting is completed recompute the results at once. **R
 completion** hides the results again and deletes the derived mutual greens; the decisions stay.
 Announce the casting on Discord: the system does not notify anyone.
 
+While the casting is completed, Players and the Flags summary open showing the selected players
+only. Everyone else is still there: pick another status, or "all", in the filter.
+
 ## Password resets
 
 There is no self-service reset. An invitee who has forgotten their password contacts the GMs on

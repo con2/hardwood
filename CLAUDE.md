@@ -186,6 +186,9 @@ definition }`, screen order), edited on Structure > Choices as `slug: title: def
   `actions.ts`. A mutual green's card is highlighted like the viewer's own (coloured border and
   header, in green) and its footer reads "Mutual green" in place of the viewer's flag; while
   flagging is open the footer keeps the flag control. `/players/flags` and `/players/[userId]/flags` are GM only and not in the app bar.
+- While the casting is completed, `/players` without a `status` parameter means SELECTED and
+  `/players/flags` without `filter` means `selected-only` (`defaultFlagFilter`); `status=` and
+  `filter=all` ask for everyone, which is why `withFilter` always writes the parameter.
 
 ## Practical and Privacy
 

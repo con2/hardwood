@@ -53,7 +53,13 @@ export default async function PlayersPage({ searchParams }: Props) {
   const t = getTranslations();
   const m = t.Players;
   const params = await searchParams;
-  const statusFilter = single(params.status);
+  const settings = viewer.settings;
+  // Once the player selection is published, the selected players are the default. The filter
+  // form always sends `status` (empty for "all"), so only a bare link gets the default.
+  const statusFilter =
+    params.status === undefined && settings.castingCompletedAt
+      ? "SELECTED"
+      : single(params.status);
   const groupFilter = single(params.group);
   const responseFilters = responseFilterSlugs.map((slug) => ({
     slug,
@@ -63,7 +69,6 @@ export default async function PlayersPage({ searchParams }: Props) {
   const error =
     errorParam in m.errors ? m.errors[errorParam as PlayerErrorReason] : null;
 
-  const settings = viewer.settings;
   const players = await listPlayers(viewer.keys);
   const hasInvitees = players.some((row) => !row.isGm);
   const rows = players.filter(
@@ -162,6 +167,8 @@ export default async function PlayersPage({ searchParams }: Props) {
               {m.filters.status}
             </label>
             <select
+              // Uncontrolled: remount when a link changes the filter under it.
+              key={statusFilter}
               id="Players-status"
               name="status"
               className="form-select"

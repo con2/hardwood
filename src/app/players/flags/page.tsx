@@ -3,7 +3,11 @@ import Link from "next/link";
 import { requireGm } from "@/auth/viewer";
 import { FlagBadge } from "@/app/flagging/FlaggingList";
 import { flagMatrix, type FlagMatrixUser } from "@/models/flags";
-import { parseFlagFilter, type FlagFilter } from "@/models/flagSummary";
+import {
+  defaultFlagFilter,
+  parseFlagFilter,
+  type FlagFilter,
+} from "@/models/flagSummary";
 import { getTranslations } from "@/translations";
 
 import { FlagFilterNav, PersonLink, SensitiveWarning } from "./components";
@@ -57,7 +61,10 @@ export default async function FlagsPage({ searchParams }: Props) {
   const t = getTranslations();
   const m = t.Flags;
   const withdrawnLabel = t.UserStatus.WITHDRAWN;
-  const filter = parseFlagFilter((await searchParams).filter);
+  const filter = parseFlagFilter(
+    (await searchParams).filter,
+    defaultFlagFilter(Boolean(viewer.settings.castingCompletedAt)),
+  );
   const {
     users: allUsers,
     totals,

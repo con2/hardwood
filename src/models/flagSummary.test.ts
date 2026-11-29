@@ -8,6 +8,7 @@ import {
   isFlaggable,
   matchesFlagFilter,
   parseFlagFilter,
+  defaultFlagFilter,
   restrictRows,
   summariseTotals,
 } from "./flagSummary";
@@ -81,6 +82,10 @@ describe("flag filters", () => {
     expect(parseFlagFilter("hide-not-selected")).toBe("hide-not-selected");
     expect(parseFlagFilter("bogus")).toBe("all");
     expect(parseFlagFilter(undefined)).toBe("all");
+    expect(parseFlagFilter(undefined, "selected-only")).toBe("selected-only");
+    expect(parseFlagFilter("all", "selected-only")).toBe("all");
+    expect(defaultFlagFilter(true)).toBe("selected-only");
+    expect(defaultFlagFilter(false)).toBe("all");
   });
 
   it("matches statuses", () => {

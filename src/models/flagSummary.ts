@@ -80,10 +80,22 @@ export const flagFilters = [
 ] as const;
 export type FlagFilter = (typeof flagFilters)[number];
 
-export function parseFlagFilter(value: unknown): FlagFilter {
+/** `fallback` is what a missing or unknown value means: see `defaultFlagFilter`. */
+export function parseFlagFilter(
+  value: unknown,
+  fallback: FlagFilter = "all",
+): FlagFilter {
   return (flagFilters as readonly unknown[]).includes(value)
     ? (value as FlagFilter)
-    : "all";
+    : fallback;
+}
+
+/**
+ * The filter of the Flags overview when none is asked for: once the player selection is
+ * published, the selected players are what the GMs work with.
+ */
+export function defaultFlagFilter(castingCompleted: boolean): FlagFilter {
+  return castingCompleted ? "selected-only" : "all";
 }
 
 export function matchesFlagFilter(

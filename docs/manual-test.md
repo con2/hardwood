@@ -109,6 +109,9 @@ Seeded people worth knowing (all with the password `salasana123`):
       view, only selected players in Flagging, and `eerokorho`'s card highlighted as a mutual green
       (green border, header and footer, the footer reading "Mutual green" in place of the viewer's
       flag); the third has no highlight.
+- [ ] GM: opened from the app bar, Players now lists SELECTED invitees only, and Flags (from its
+      button) opens with "selected only"; choosing "all" in either shows everyone again, and
+      reverting the casting brings back "all" as the default.
 - [ ] `lauri.h` sees "not selected" and, in Flagging, only the names they flagged.
 - [ ] An ENTERED invitee with no decision sees no banner.
 - [ ] Changing a status while completed updates that person's banner at once.

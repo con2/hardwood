@@ -4,9 +4,13 @@ import type { FlagMatrixUser } from "@/models/flags";
 import { flagFilters, type FlagFilter } from "@/models/flagSummary";
 import type { Translations } from "@/translations";
 
-/** `path` with the filter as a query parameter, so that links between the flag views keep it. */
+/**
+ * `path` with the filter as a query parameter, so that links between the flag views keep it.
+ * Always explicit, "all" included: without the parameter the Flags overview picks its own
+ * default (`defaultFlagFilter`).
+ */
 export function withFilter(path: string, filter: FlagFilter): string {
-  return filter === "all" ? path : `${path}?filter=${filter}`;
+  return `${path}?filter=${filter}`;
 }
 
 /** A person's name linking to their flags, muted with a badge if withdrawn. */
