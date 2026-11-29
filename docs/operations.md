@@ -124,6 +124,12 @@ play can be cleared out too) removes their user record and keys, their survey an
 GM-edited attributes and the flags others made about them. Free-text mentions of them in others'
 answers are not removed. Deletion cannot be undone.
 
+To clear out many at once, filter Players by one of those three statuses (and by the other
+filters, if only some of them should go): a **Delete these N invitees** button appears beside
+the filters. It deletes exactly the rows shown, after a confirmation that lists them. If a status
+changed between loading the list and confirming, nobody is deleted and the list has to be
+checked again.
+
 ## The recovery key
 
 The recovery key unwraps both audience keys. It is needed only when no GM can sign in (to add a GM
@@ -196,4 +202,4 @@ before the pepper existed are moved to it on their owner's next sign-in.
 ## After the event
 
 When the data is no longer needed, delete it as the privacy policy promises: drop the database
-(and expire its backups), or delete the withdrawn and not selected players one by one.
+(and expire its backups), or delete the withdrawn and not selected players, one by one or a status at a time.

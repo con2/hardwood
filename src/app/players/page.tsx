@@ -10,14 +10,23 @@ import { requireGm } from "@/auth/viewer";
 import { eventLocale, eventTimezone } from "@/config";
 import {
   listPlayers,
+  playerLabel,
   responseStates,
   type PlayerErrorReason,
   type ResponseState,
 } from "@/models/players";
-import { isUiStatus, uiStatuses } from "@/models/playerStatus";
+import {
+  deletableStatuses,
+  isUiStatus,
+  uiStatuses,
+} from "@/models/playerStatus";
 import { getTranslations } from "@/translations";
 
-import { completeCastingAction, revertCastingAction } from "./actions";
+import {
+  completeCastingAction,
+  deletePlayersAction,
+  revertCastingAction,
+} from "./actions";
 import { playerColumns } from "./columns";
 
 interface Props {
@@ -66,6 +75,13 @@ export default async function PlayersPage({ searchParams }: Props) {
           : row.attributes.characterGroup === groupFilter)) &&
       responseFilters.every(({ slug, state }) => !state || row[slug] === state),
   );
+  // Bulk deletion covers exactly the rows shown, and only under a deletable status filter.
+  const deletableFilter =
+    isUiStatus(statusFilter) &&
+    deletableStatuses.includes(statusFilter) &&
+    rows.length > 0
+      ? statusFilter
+      : null;
   const castingCompletedAt = settings.castingCompletedAt
     ? new Date(settings.castingCompletedAt)
     : null;
@@ -135,74 +151,103 @@ export default async function PlayersPage({ searchParams }: Props) {
         </div>
       </div>
 
-      <AutoSubmitForm
-        method="get"
-        action="/players"
-        className="d-flex flex-wrap gap-3 align-items-end mb-3"
-      >
-        <div>
-          <label htmlFor="Players-status" className="form-label">
-            {m.filters.status}
-          </label>
-          <select
-            id="Players-status"
-            name="status"
-            className="form-select"
-            defaultValue={isUiStatus(statusFilter) ? statusFilter : ""}
-          >
-            <option value="">{m.filters.all}</option>
-            {uiStatuses.map((status) => (
-              <option key={status} value={status}>
-                {t.UserStatus[status]}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div>
-          <label htmlFor="Players-group" className="form-label">
-            {m.filters.characterGroup}
-          </label>
-          <select
-            id="Players-group"
-            name="group"
-            className="form-select"
-            defaultValue={groupFilter}
-          >
-            <option value="">{m.filters.all}</option>
-            <option value={noGroup}>{m.filters.noGroup}</option>
-            {settings.characterGroups.map((group) => (
-              <option key={group.slug} value={group.slug}>
-                {group.title}
-              </option>
-            ))}
-          </select>
-        </div>
-        {responseFilters.map(({ slug, state }) => (
-          <div key={slug}>
-            <label htmlFor={`Players-${slug}`} className="form-label">
-              {m.columns[slug]}
+      <div className="d-flex flex-wrap gap-3 align-items-end mb-3">
+        <AutoSubmitForm
+          method="get"
+          action="/players"
+          className="d-flex flex-wrap gap-3 align-items-end me-auto"
+        >
+          <div>
+            <label htmlFor="Players-status" className="form-label">
+              {m.filters.status}
             </label>
             <select
-              id={`Players-${slug}`}
-              name={slug}
+              id="Players-status"
+              name="status"
               className="form-select"
-              defaultValue={state ?? ""}
+              defaultValue={isUiStatus(statusFilter) ? statusFilter : ""}
             >
               <option value="">{m.filters.all}</option>
-              {responseStates.map((option) => (
-                <option key={option} value={option}>
-                  {m.responseState[option]}
+              {uiStatuses.map((status) => (
+                <option key={status} value={status}>
+                  {t.UserStatus[status]}
                 </option>
               ))}
             </select>
           </div>
-        ))}
-        <noscript>
-          <button type="submit" className="btn btn-outline-primary">
-            {m.filters.submit}
-          </button>
-        </noscript>
-      </AutoSubmitForm>
+          <div>
+            <label htmlFor="Players-group" className="form-label">
+              {m.filters.characterGroup}
+            </label>
+            <select
+              id="Players-group"
+              name="group"
+              className="form-select"
+              defaultValue={groupFilter}
+            >
+              <option value="">{m.filters.all}</option>
+              <option value={noGroup}>{m.filters.noGroup}</option>
+              {settings.characterGroups.map((group) => (
+                <option key={group.slug} value={group.slug}>
+                  {group.title}
+                </option>
+              ))}
+            </select>
+          </div>
+          {responseFilters.map(({ slug, state }) => (
+            <div key={slug}>
+              <label htmlFor={`Players-${slug}`} className="form-label">
+                {m.columns[slug]}
+              </label>
+              <select
+                id={`Players-${slug}`}
+                name={slug}
+                className="form-select"
+                defaultValue={state ?? ""}
+              >
+                <option value="">{m.filters.all}</option>
+                {responseStates.map((option) => (
+                  <option key={option} value={option}>
+                    {m.responseState[option]}
+                  </option>
+                ))}
+              </select>
+            </div>
+          ))}
+          <noscript>
+            <button type="submit" className="btn btn-outline-primary">
+              {m.filters.submit}
+            </button>
+          </noscript>
+        </AutoSubmitForm>
+        {deletableFilter ? (
+          <ModalButton
+            // The hidden inputs are uncontrolled: remount when the rows change.
+            key={rows.map((row) => row.id).join()}
+            title={m.deleteMatching.title(rows.length)}
+            className="btn btn-outline-danger"
+            action={deletePlayersAction}
+            // Only the strings: the functions cannot cross to the client component.
+            messages={{
+              submit: m.deleteMatching.submit,
+              cancel: m.deleteMatching.cancel,
+            }}
+            submitButtonVariant="danger"
+          >
+            <input type="hidden" name="status" value={deletableFilter} />
+            <p>{m.deleteMatching.confirm(rows.length)}</p>
+            <ul className="overflow-auto" style={{ maxHeight: "16rem" }}>
+              {rows.map((row) => (
+                <li key={row.id}>
+                  <input type="hidden" name="userId" value={row.id} />
+                  {playerLabel(row) || m.noName}
+                </li>
+              ))}
+            </ul>
+            <p className="mb-0">{m.deleteMatching.consequences}</p>
+          </ModalButton>
+        ) : null}
+      </div>
 
       {hasInvitees ? null : (
         <div className="alert alert-info">

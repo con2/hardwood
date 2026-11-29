@@ -295,6 +295,7 @@ Columns (final order pending until we see the field; make sure it's not a big de
   - Copy invite link
   - Reset password (see _Audiences and encryption_)
   - Delete (only for REVOKED invitations and NOT SELECTED or WITHDRAWN invitees; requires confirmation; removes all traces as described in the process outline)
+- Bulk delete: when the list is filtered by the REVOKED, NOT SELECTED or WITHDRAWN status, a button deletes exactly the invitees the list shows (the other filters narrow it further). The confirmation names them; if any of them has changed status or been deleted in the meantime, nobody is deleted.
 
 Autosave for GM edits.
 

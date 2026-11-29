@@ -38,7 +38,12 @@ import {
 
 /** Why a Players action was refused; shown to the GM through translations. */
 export type PlayerErrorReason =
-  "notFound" | "invalidTransition" | "notDeletable" | "invalid" | "self";
+  | "notFound"
+  | "invalidTransition"
+  | "notDeletable"
+  | "listChanged"
+  | "invalid"
+  | "self";
 
 export class PlayerError extends Error {
   constructor(public readonly reason: PlayerErrorReason) {
@@ -293,9 +298,45 @@ export async function resetPlayerPassword(
 }
 
 /**
- * Removes every trace of a REVOKED, NOT_SELECTED or WITHDRAWN user: their flags in others' blobs, their id in others'
- * mutual greens and selected peers, then the user row (their own records cascade). One transaction.
+ * Removes every trace of the users in `userIds`: their flags in others' blobs, their ids in
+ * others' mutual greens and selected peers, then the user rows (their own records cascade).
+ * The callers have checked that each may be deleted.
  */
+async function removeUsers(
+  userIds: ReadonlySet<string>,
+  keys: AudienceKeys,
+  tx: Transaction,
+): Promise<void> {
+  await removeFlagsOn(userIds, keys, tx);
+
+  const kept = (ids: string[]) => ids.filter((id) => !userIds.has(id));
+  const results = await readAllRecords(RecordKind.CASTING_RESULT, keys, tx);
+  for (const [ownerId, result] of results) {
+    if (userIds.has(ownerId)) continue;
+    const mutualGreens = kept(result.mutualGreens);
+    const selectedPeers = kept(result.selectedPeers);
+    if (
+      mutualGreens.length === result.mutualGreens.length &&
+      selectedPeers.length === result.selectedPeers.length
+    ) {
+      continue;
+    }
+    await writeRecord(
+      RecordKind.CASTING_RESULT,
+      ownerId,
+      { ...result, mutualGreens, selectedPeers },
+      ["SELF", "GM"],
+      keys,
+      { tx },
+    );
+  }
+
+  for (const userId of userIds) {
+    await tx.orm.public.User.where({ id: userId }).delete();
+  }
+}
+
+/** Removes every trace of a REVOKED, NOT_SELECTED or WITHDRAWN user. One transaction. */
 export async function deletePlayer(
   userId: string,
   keys: AudienceKeys,
@@ -311,32 +352,35 @@ export async function deletePlayer(
     ) {
       throw new PlayerError("notDeletable");
     }
+    await removeUsers(new Set([userId]), keys, tx);
+  });
+}
 
-    await removeFlagsOn(userId, keys, tx);
-
-    const results = await readAllRecords(RecordKind.CASTING_RESULT, keys, tx);
-    for (const [ownerId, result] of results) {
-      if (
-        ownerId === userId ||
-        (!result.mutualGreens.includes(userId) &&
-          !result.selectedPeers.includes(userId))
-      ) {
-        continue;
+/**
+ * Deletes the users the GM confirmed in a Players list filtered by `status` (REVOKED,
+ * NOT_SELECTED or WITHDRAWN), all or none in one transaction. If any of them has since left
+ * that status or been deleted, nothing is deleted (`listChanged`): the GM confirmed a list that
+ * no longer holds. Returns the number of users deleted.
+ */
+export async function deletePlayers(
+  userIds: readonly string[],
+  status: UiStatus,
+  keys: AudienceKeys,
+): Promise<number> {
+  if (!deletableStatuses.includes(status)) {
+    throw new PlayerError("notDeletable");
+  }
+  const targets = new Set(userIds);
+  return db.transaction(async (tx: Transaction) => {
+    for (const userId of targets) {
+      const user = await getUser(userId, tx);
+      if (!user) throw new PlayerError("listChanged");
+      const { castingDecision } = await readAttributes(userId, keys, tx);
+      if (uiStatus({ status: user.status, castingDecision }) !== status) {
+        throw new PlayerError("listChanged");
       }
-      await writeRecord(
-        RecordKind.CASTING_RESULT,
-        ownerId,
-        {
-          ...result,
-          mutualGreens: result.mutualGreens.filter((id) => id !== userId),
-          selectedPeers: result.selectedPeers.filter((id) => id !== userId),
-        },
-        ["SELF", "GM"],
-        keys,
-        { tx },
-      );
     }
-
-    await tx.orm.public.User.where({ id: userId }).delete();
+    await removeUsers(targets, keys, tx);
+    return targets.size;
   });
 }

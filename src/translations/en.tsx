@@ -431,6 +431,18 @@ const translations = {
       submit: "Delete permanently",
       cancel: "Cancel",
     },
+    deleteMatching: {
+      title: (count: number) =>
+        count === 1 ? "Delete this invitee" : `Delete these ${count} invitees`,
+      confirm: (count: number) =>
+        count === 1
+          ? "This deletes the one invitee who matches the current filters:"
+          : `This deletes the ${count} invitees who match the current filters:`,
+      consequences:
+        "All traces of them are removed from the system: their user records and keys, their sign-up, flagging and practical survey answers, the attributes set by the GMs, and the flags others have made about them. Mentions of them in the free-text answers of others are not removed. This cannot be undone.",
+      submit: "Delete permanently",
+      cancel: "Cancel",
+    },
     casting: {
       completedAt: "Casting completed",
       notCompleted:
@@ -455,6 +467,8 @@ const translations = {
       invalidTransition: "That status change is not allowed.",
       notDeletable:
         "Only revoked invitations and not selected or withdrawn invitees can be deleted.",
+      listChanged:
+        "The list changed in the meantime, so nobody was deleted. Check the list and try again.",
       invalid: "Check the value.",
       self: "Change your own password via the profile menu.",
       generic: "Something went wrong.",

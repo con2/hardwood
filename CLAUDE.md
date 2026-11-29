@@ -131,7 +131,9 @@ touching the contract, migrations or queries. Key points:
   cannot read others' decisions; NOT_SELECTED results have empty lists.
 - Deletion (REVOKED, NOT_SELECTED or WITHDRAWN: `deletableStatuses` in `playerStatus.ts`) rewrites others' `FLAGS` blobs (`removeFlagsOn`) and
   `CASTING_RESULT.mutualGreens`/`selectedPeers` through the GM wraps, keeping each data key, then
-  deletes the user (records cascade).
+  deletes the user (records cascade). `deletePlayers(userIds, status, keys)` is the bulk form
+  behind the button `/players` shows under a deletable status filter: the form posts the ids of
+  the rows shown, and nothing is deleted unless every one still has that status (`listChanged`).
 - Self-withdrawal (`withdraw` in `src/models/withdraw.ts`) runs in the invitee's session, which
   has no GM key, so it cannot recompute others' casting results: after a withdrawal following
   casting completion, others' `selectedPeers`/`mutualGreens` still name the withdrawn player

@@ -137,6 +137,10 @@ Seeded people worth knowing (all with the password `salasana123`):
 - [ ] GM: Delete `anttisalo`: the row disappears and the flags on them vanish from the Flags summary.
 - [ ] GM: a NOT SELECTED player and a REVOKED invitation also have a Delete button; SELECTED,
       ENTERED and INVITED ones do not.
+- [ ] GM: filtering Players by REVOKED, NOT SELECTED or WITHDRAWN shows a "Delete these N
+      invitees" button (not with the other statuses or without a status filter); narrowing with
+      another filter changes N. The confirmation lists the same invitees as the table, and
+      confirming deletes exactly them.
 
 ## Password reset
 

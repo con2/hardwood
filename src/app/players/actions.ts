@@ -9,6 +9,7 @@ import { completeCasting, revertCasting } from "@/models/casting";
 import {
   createInvites,
   deletePlayer,
+  deletePlayers,
   PlayerError,
   type PlayerErrorReason,
   playerAttributesPatchSchema,
@@ -18,6 +19,7 @@ import {
   updatePlayerAttributes,
 } from "@/models/players";
 import {
+  deletableStatuses,
   maxDiscordHandleLength,
   maxInvitesAtOnce,
   parseDiscordHandles,
@@ -108,6 +110,35 @@ export async function deletePlayerAction(
     return { ok: true as const };
   });
   if (!result.ok) redirect(`/players?error=${result.reason}`);
+  refresh();
+  return result;
+}
+
+/**
+ * Called by the bulk Delete confirmation of the Players view, which is offered when the list is
+ * filtered by a deletable status. The form carries that status and the ids of the rows the GM
+ * saw; the model refuses if any of them no longer has the status.
+ */
+export async function deletePlayersAction(
+  formData: FormData,
+): Promise<PlayerActionResult> {
+  const viewer = await requireGm();
+  const input = z
+    .object({
+      status: z.enum(uiStatuses).refine((s) => deletableStatuses.includes(s)),
+      userIds: z.array(userIdSchema).min(1).max(1000),
+    })
+    .safeParse({
+      status: formData.get("status"),
+      userIds: formData.getAll("userId"),
+    });
+  if (!input.success) redirect("/players?error=invalid");
+  const { status, userIds } = input.data;
+  const result = await guarded("bulk deletion", async () => {
+    await deletePlayers(userIds, status, viewer.keys);
+    return { ok: true as const };
+  });
+  if (!result.ok) redirect(`/players?status=${status}&error=${result.reason}`);
   refresh();
   return result;
 }

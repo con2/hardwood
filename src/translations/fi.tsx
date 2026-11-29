@@ -435,6 +435,18 @@ const translations: Translations = {
       submit: "Poista pysyvästi",
       cancel: "Peruuta",
     },
+    deleteMatching: {
+      title: (count: number) =>
+        count === 1 ? "Poista tämä kutsuttu" : `Poista nämä ${count} kutsuttua`,
+      confirm: (count: number) =>
+        count === 1
+          ? "Tämä poistaa sen yhden kutsutun, joka vastaa nykyisiä suodattimia:"
+          : `Tämä poistaa ne ${count} kutsuttua, jotka vastaavat nykyisiä suodattimia:`,
+      consequences:
+        "Kaikki heidän jälkensä poistetaan järjestelmästä: käyttäjätiedot ja avaimet, vastaukset ilmoittautumislomakkeeseen ja käytännön kyselyyn, heidän antamansa liput, pelinjohdon asettamat tiedot sekä muiden heille antamat liput. Muiden vapaatekstivastauksissa olevia mainintoja ei poisteta. Poistoa ei voi perua.",
+      submit: "Poista pysyvästi",
+      cancel: "Peruuta",
+    },
     casting: {
       completedAt: "Pelaajavalinnat julkaistu",
       notCompleted:
@@ -459,6 +471,8 @@ const translations: Translations = {
       invalidTransition: "Tilaa ei voi muuttaa näin.",
       notDeletable:
         "Vain perutut kutsut sekä valitsematta jääneet ja vetäytyneet kutsutut voi poistaa.",
+      listChanged:
+        "Lista ehti muuttua, joten ketään ei poistettu. Tarkista lista ja yritä uudelleen.",
       invalid: "Tarkista arvo.",
       self: "Vaihda oma salasanasi profiilivalikosta.",
       generic: "Jokin meni vikaan.",

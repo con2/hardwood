@@ -18,6 +18,7 @@ import { readAllFlags } from "./flags";
 import {
   createInvites,
   deletePlayer,
+  deletePlayers,
   listPlayers,
   PlayerError,
   resetPlayerPassword,
@@ -286,6 +287,43 @@ describe("players", () => {
       gmKeys,
     );
     expect(Object.keys(alphaFlags!.flags)).not.toContain(delta);
+  });
+
+  it("deletes the confirmed users of one status in bulk, or none of them", async () => {
+    const [a, c] = ["alpha", "charlie"].map(idOf);
+    const created = await createInvites(["foxtrot", "golf", "hotel"], gmKeys);
+    const [f, g, h] = created.map((invite) => invite.userId);
+    for (const id of [f, g]) await setUiStatus(id, "REVOKED", gmKeys);
+    // Alpha has flagged foxtrot; the bulk deletion scrubs it.
+    const alphaFlags = (await readRecord(RecordKind.FLAGS, a, gmKeys))!;
+    await writeRecord(
+      RecordKind.FLAGS,
+      a,
+      { ...alphaFlags, flags: { ...alphaFlags.flags, [f]: "green" } },
+      ["SELF", "GM"],
+      gmKeys,
+    );
+
+    // Not a deletable status.
+    await expect(deletePlayers([c], "SELECTED", gmKeys)).rejects.toThrow(
+      PlayerError,
+    );
+    // Hotel is still INVITED and charlie SELECTED: the list no longer holds, nobody goes.
+    for (const stale of [h, c, crypto.randomUUID()]) {
+      await expect(
+        deletePlayers([f, g, stale], "REVOKED", gmKeys),
+      ).rejects.toMatchObject({ reason: "listChanged" });
+    }
+    expect(await getUser(f)).not.toBeNull();
+    expect(await getUser(g)).not.toBeNull();
+
+    expect(await deletePlayers([f, g, f], "REVOKED", gmKeys)).toBe(2);
+    expect(await getUser(f)).toBeNull();
+    expect(await getUser(g)).toBeNull();
+    expect(await getUser(h)).not.toBeNull();
+    expect(await readRecord(RecordKind.FLAGS, a, keysOf.get("alpha")!)).toEqual(
+      alphaFlags,
+    );
   });
 
   it("resets a password: the new initial password works and data survives", async () => {

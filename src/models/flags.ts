@@ -438,20 +438,22 @@ export async function flagsForPerson(
 }
 
 /**
- * Removes every flag on `targetId` from the other users' blobs, rewriting only the blobs that
- * had one. The data keys are opened through the GM wrap and kept, so the flaggers can still read
- * their blobs. Returns the number of blobs rewritten.
+ * Removes every flag on the users in `targetIds` from the other users' blobs, rewriting only the
+ * blobs that had one. The data keys are opened through the GM wrap and kept, so the flaggers can
+ * still read their blobs. Returns the number of blobs rewritten.
  */
 export async function removeFlagsOn(
-  targetId: string,
+  targetIds: ReadonlySet<string>,
   keys: AudienceKeys,
   tx: Queryable,
 ): Promise<number> {
   let rewritten = 0;
   for (const [ownerId, blob] of await readAllFlags(keys, tx)) {
-    if (ownerId === targetId || !(targetId in blob.flags)) continue;
+    if (targetIds.has(ownerId)) continue;
+    const flagged = Object.keys(blob.flags).filter((id) => targetIds.has(id));
+    if (flagged.length === 0) continue;
     const flags = { ...blob.flags };
-    delete flags[targetId];
+    for (const id of flagged) delete flags[id];
     await writeRecord(
       RecordKind.FLAGS,
       ownerId,
