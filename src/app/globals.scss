@@ -16,6 +16,18 @@ $form-check-input-border: var(--bs-border-width) solid var(--bs-secondary-color)
 }
 
 /*
+ * Players filters: a filter that narrows the list (anything but the empty "all" option, the
+ * default after casting included) is filled with the primary colour, as in @con2/components'
+ * DimensionFilters. The caret is the light one of the dark theme.
+ */
+.Players-filter:has(option:checked:not([value=""])) {
+  --bs-form-select-bg-img: #{escape-svg($form-select-indicator-dark)};
+  background-color: var(--bs-primary);
+  border-color: var(--bs-primary);
+  color: white;
+}
+
+/*
  * Players table: the save state of a cell is a ring around its control, so that the row keeps its
  * height. Bootstrap's box-shadow transition on form controls fades it out.
  */

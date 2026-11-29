@@ -171,7 +171,7 @@ export default async function PlayersPage({ searchParams }: Props) {
               key={statusFilter}
               id="Players-status"
               name="status"
-              className="form-select"
+              className="form-select Players-filter"
               defaultValue={isUiStatus(statusFilter) ? statusFilter : ""}
             >
               <option value="">{m.filters.all}</option>
@@ -189,7 +189,7 @@ export default async function PlayersPage({ searchParams }: Props) {
             <select
               id="Players-group"
               name="group"
-              className="form-select"
+              className="form-select Players-filter"
               defaultValue={groupFilter}
             >
               <option value="">{m.filters.all}</option>
@@ -209,7 +209,7 @@ export default async function PlayersPage({ searchParams }: Props) {
               <select
                 id={`Players-${slug}`}
                 name={slug}
-                className="form-select"
+                className="form-select Players-filter"
                 defaultValue={state ?? ""}
               >
                 <option value="">{m.filters.all}</option>
