@@ -341,27 +341,23 @@ export function FlaggingList({
       ) : null}
       {everyone.map((person) => {
         const isSelf = person.userId === self?.userId;
+        const isMutual = !isSelf && mutual.has(person.userId);
+        // The viewer's own card and mutual greens stand out: border and header in colour.
+        const accent = isSelf ? "primary" : isMutual ? "success" : null;
+        const accentBackground = accent ? `bg-${accent} text-white` : "";
         return (
           <section
             key={person.userId}
             id={cardId(person)}
-            className={`card mb-3 ${isSelf ? "border-primary border-2" : mutual.has(person.userId) ? "border-success" : ""}`}
+            className={`card mb-3 ${accent ? `border-${accent} border-2` : ""}`}
           >
             <div
-              className={`card-header d-flex flex-wrap align-items-baseline gap-2 ${isSelf ? "bg-primary text-white" : ""}`}
+              className={`card-header d-flex flex-wrap align-items-baseline gap-2 ${accentBackground}`}
             >
               <h2 className="h5 mb-0">{person.name}</h2>
               {person.discordHandle ? (
-                <span className={isSelf ? "" : "text-muted"}>
+                <span className={accent ? "" : "text-muted"}>
                   {person.discordHandle}
-                </span>
-              ) : null}
-              {mutual.has(person.userId) ? (
-                <span
-                  className="badge text-bg-success ms-auto"
-                  title={t.mutualGreenHelp}
-                >
-                  {t.mutualGreen}
                 </span>
               ) : null}
             </div>
@@ -373,9 +369,14 @@ export function FlaggingList({
               />
             </div>
             {isSelf && mode === "readonly" ? null : (
-              <div className="card-footer">
+              <div
+                className={`card-footer ${isMutual && mode !== "flagging" ? accentBackground : ""}`}
+              >
                 {isSelf ? (
                   <span className="text-muted fst-italic">{t.ownResponse}</span>
+                ) : isMutual && mode !== "flagging" ? (
+                  // A mutual green says what the viewer's flag is, so it replaces that line.
+                  <strong title={t.mutualGreenHelp}>{t.mutualGreen}</strong>
                 ) : mode === "flagging" ? (
                   <FlagControl
                     person={person}

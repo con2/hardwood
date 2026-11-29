@@ -138,7 +138,7 @@ touching the contract, migrations or queries. Key points:
   has no GM key, so it cannot recompute others' casting results: after a withdrawal following
   casting completion, others' `selectedPeers`/`mutualGreens` still name the withdrawn player
   until the next GM status change or casting revert/complete. `listFlaggable` filters out
-  non-ENTERED users anyway, so the stale id only lingers in the mutual green badges.
+  non-ENTERED users anyway, so the stale id only lingers in the mutual green highlights.
 - `/players` columns are a `Column<PlayerRow>[]` in `src/app/players/columns.tsx` (order = screen
   order); editable cells are client components in `cells.tsx` that autosave through actions.
   Invite results and reset passwords travel only in the action's return value and are never
@@ -184,7 +184,9 @@ definition }`, screen order), edited on Structure > Choices as `slug: title: def
   after casting (if the GMs reopen flagging) do not update mutual greens until
   `recomputeCastingResults` runs again.
 - `/flagging`: server page → `FlaggingList.tsx` (client; one `setFlagAction` per click) →
-  `actions.ts`. `/players/flags` and `/players/[userId]/flags` are GM only and not in the app bar.
+  `actions.ts`. A mutual green's card is highlighted like the viewer's own (coloured border and
+  header, in green) and its footer reads "Mutual green" in place of the viewer's flag; while
+  flagging is open the footer keeps the flag control. `/players/flags` and `/players/[userId]/flags` are GM only and not in the app bar.
 
 ## Practical and Privacy
 

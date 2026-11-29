@@ -106,8 +106,9 @@ Seeded people worth knowing (all with the password `salasana123`):
 - [ ] GM: if a SELECTED player has designated as their safety player someone who is not SELECTED,
       Flags shows a warning banner naming both under every filter.
 - [ ] Mark casting complete. `ainovee` sees the "selected" banner (with the no-email note) on every
-      view, only selected players in Flagging, and the mutual green badge on `eerokorho`; the third
-      has no badge.
+      view, only selected players in Flagging, and `eerokorho`'s card highlighted as a mutual green
+      (green border, header and footer, the footer reading "Mutual green" in place of the viewer's
+      flag); the third has no highlight.
 - [ ] `lauri.h` sees "not selected" and, in Flagging, only the names they flagged.
 - [ ] An ENTERED invitee with no decision sees no banner.
 - [ ] Changing a status while completed updates that person's banner at once.
