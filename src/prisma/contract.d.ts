@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'ef0409578add6a994d46b8944ceb48ef7f2efd631de3b77ee3747527930a2e0f'>;
+  StorageHashBase<'69290de9531606a653f786bc71f04ea16023c6f388c9b4b4962fa23f231d16e7'>;
 export type ExecutionHash =
   ExecutionHashBase<'a58567c69d52230dfda4bab98bdf605c00303c9bce9684aa32c71ffabd367d4a'>;
 export type ProfileHash =
@@ -504,7 +504,7 @@ type ContractBase = Omit<
                 readonly mac: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
-                  readonly nullable: true;
+                  readonly nullable: false;
                   readonly many: false;
                 };
                 readonly owner_id: {
@@ -792,7 +792,7 @@ type ContractBase = Omit<
                 readonly public_key_binding: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
-                  readonly nullable: true;
+                  readonly nullable: false;
                   readonly many: false;
                 };
                 readonly session_epoch: {
@@ -906,7 +906,7 @@ type ContractBase = Omit<
                 };
               };
               readonly mac: {
-                readonly nullable: true;
+                readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
               readonly ownerId: {
@@ -1157,7 +1157,7 @@ type ContractBase = Omit<
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
               readonly publicKeyBinding: {
-                readonly nullable: true;
+                readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
               readonly sessionEpoch: {

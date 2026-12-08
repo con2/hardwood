@@ -1,0 +1,120 @@
+[
+  {
+    "id": "alterNullability.setNotNull.encrypted_record.mac",
+    "label": "Set NOT NULL on \"encrypted_record\".\"mac\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "mac",
+        "table": "encrypted_record"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"mac\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "encrypted_record",
+          "mac"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"mac\" on \"encrypted_record\""
+        }
+      },
+      {
+        "description": "ensure no NULL values in \"mac\"",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"public\".\"encrypted_record\" WHERE \"mac\" IS NULL) AS \"result\"",
+        "params": [],
+        "meta": {
+          "requiredColumn": {
+            "table": "encrypted_record",
+            "column": "mac",
+            "reason": "nullValues"
+          }
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "set NOT NULL on \"mac\"",
+        "sql": "ALTER TABLE \"public\".\"encrypted_record\" ALTER COLUMN \"mac\" SET NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"mac\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "encrypted_record",
+          "mac",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "alterNullability.setNotNull.user.public_key_binding",
+    "label": "Set NOT NULL on \"user\".\"public_key_binding\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "public_key_binding",
+        "table": "user"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"public_key_binding\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "user",
+          "public_key_binding"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"public_key_binding\" on \"user\""
+        }
+      },
+      {
+        "description": "ensure no NULL values in \"public_key_binding\"",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"public\".\"user\" WHERE \"public_key_binding\" IS NULL) AS \"result\"",
+        "params": [],
+        "meta": {
+          "requiredColumn": {
+            "table": "user",
+            "column": "public_key_binding",
+            "reason": "nullValues"
+          }
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "set NOT NULL on \"public_key_binding\"",
+        "sql": "ALTER TABLE \"public\".\"user\" ALTER COLUMN \"public_key_binding\" SET NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"public_key_binding\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "user",
+          "public_key_binding",
+          "NO"
+        ]
+      }
+    ]
+  }
+]

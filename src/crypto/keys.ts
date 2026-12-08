@@ -127,13 +127,12 @@ export function bindPublicKey(
 
 /**
  * The user's public key, for sealing to, once its binding verifies. Throws `UnboundKey` if it
- * does not, or if there is none.
+ * does not.
  */
 export function verifiedPublicKey(
   user: Pick<User, "id" | "publicKey" | "publicKeyBinding">,
   inviteeKey: Uint8Array,
 ): Uint8Array {
-  if (!user.publicKeyBinding) throw new UnboundKey();
   const publicKey = fromBase64Url(user.publicKey);
   let bound: Uint8Array;
   try {

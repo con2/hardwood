@@ -10,7 +10,11 @@ import {
   writeRecord,
 } from "@/crypto/records";
 import { unlockWithRecoveryKey, WrongRecoveryKey } from "@/crypto/recovery";
-import { initialPasswordPattern } from "@/crypto/primitives";
+import {
+  generateKeyPair,
+  initialPasswordPattern,
+  toBase64Url,
+} from "@/crypto/primitives";
 import { db } from "@/prisma/db";
 import { RecordKind, SurveySlug, UserStatus } from "@/prisma/enums";
 import { pool } from "@/prisma/pool";
@@ -320,13 +324,14 @@ describe("users", () => {
     );
   });
 
-  it("refuses to promote a user without a key binding", async () => {
+  it("refuses to promote a user whose key binding does not match", async () => {
     const invite = await createInvite(
       { discordHandle: "unbound gm", isGm: false },
       gmKeys,
     );
+    // A database writer replaces the public key with one of their own.
     await db.orm.public.User.where({ id: invite.userId }).update({
-      publicKeyBinding: null,
+      publicKey: toBase64Url(generateKeyPair().publicKey),
     });
     await expect(promoteToGm(invite.userId, gmKeys)).rejects.toThrow(
       UnboundKey,

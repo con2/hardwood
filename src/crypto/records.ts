@@ -180,7 +180,7 @@ type RecordRow = Wraps &
   RecordIdentity & {
     kind: RecordKind;
     ciphertext: string;
-    mac: string | null;
+    mac: string;
   };
 
 /** The `mac` of a record: HMAC-SHA256 over its format version, identity and ciphertext. */
@@ -196,9 +196,7 @@ export function recordMac(
 }
 
 function verifyRecordMac(row: RecordRow, inviteeKey: Uint8Array): boolean {
-  return (
-    !!row.mac && hmacEquals(row.mac, recordMac(row, row.ciphertext, inviteeKey))
-  );
+  return hmacEquals(row.mac, recordMac(row, row.ciphertext, inviteeKey));
 }
 
 /**

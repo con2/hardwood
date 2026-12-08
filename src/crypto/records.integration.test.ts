@@ -213,14 +213,12 @@ describe("encrypted records", () => {
       ...identity,
       ciphertext,
       gmKeyWrap: seal(dataKey, gmPublicKey),
+      mac: recordMac(identity, ciphertext, randomKey()),
     });
     try {
       await expect(
         readRecord(RecordKind.PLAYER_ATTRIBUTES, gm.userId, gm),
       ).rejects.toThrow(CannotDecrypt);
-      await db.orm.public.EncryptedRecord.where({ id: identity.id }).update({
-        mac: recordMac(identity, ciphertext, randomKey()),
-      });
       await expect(
         readAllRecords(RecordKind.PLAYER_ATTRIBUTES, gm),
       ).rejects.toThrow(CannotDecrypt);
@@ -230,15 +228,20 @@ describe("encrypted records", () => {
   });
 
   it("refuses a version 1 record", async () => {
-    // The format from before record macs (aad = id, no mac), which anyone could forge.
-    const id = randomUUID();
-    const dataKey = randomKey();
-    await db.orm.public.EncryptedRecord.create({
-      id,
+    // The format from before record macs, with the ciphertext bound to the id alone. The mac is
+    // valid, so that only the format version can be what gets the record refused.
+    const identity = {
+      id: randomUUID(),
       kind: RecordKind.PLAYER_ATTRIBUTES,
       ownerId: gm.userId,
-      ciphertext: encryptJson(forgedAttributes, dataKey, id),
+    };
+    const dataKey = randomKey();
+    const ciphertext = encryptJson(forgedAttributes, dataKey, identity.id);
+    await db.orm.public.EncryptedRecord.create({
+      ...identity,
+      ciphertext,
       gmKeyWrap: seal(dataKey, publicKeyFromPrivate(gm.gmKey!)),
+      mac: recordMac(identity, ciphertext, gm.inviteeKey),
     });
     try {
       await expect(
@@ -299,28 +302,6 @@ describe("encrypted records", () => {
     } finally {
       await db.orm.public.User.where({ id: bob.userId }).update({
         publicKey: original!.publicKey,
-      });
-    }
-  });
-
-  it("refuses to seal to a user without a key binding", async () => {
-    const original = await db.orm.public.User.first({ id: bob.userId });
-    await db.orm.public.User.where({ id: bob.userId }).update({
-      publicKeyBinding: null,
-    });
-    try {
-      await expect(
-        writeRecord(
-          RecordKind.CASTING_RESULT,
-          bob.userId,
-          { result: "SELECTED", mutualGreens: [], selectedPeers: [] },
-          ["SELF", "GM"],
-          gm,
-        ),
-      ).rejects.toThrow(UnboundKey);
-    } finally {
-      await db.orm.public.User.where({ id: bob.userId }).update({
-        publicKeyBinding: original!.publicKeyBinding,
       });
     }
   });

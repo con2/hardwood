@@ -44,8 +44,8 @@ model User {
   passwordPending     Boolean                    @default(true) @map("password_pending")
   publicKey           String                     @map("public_key")
   // publicKey wrapped under a key derived from the INVITEE audience key, aad = id: proves that
-  // an invitee wrote publicKey. Null only for rows written before bindings existed
-  publicKeyBinding    String?                    @map("public_key_binding")
+  // an invitee wrote publicKey
+  publicKeyBinding    String                     @map("public_key_binding")
   // AES-GCM under the key derived from the password
   encryptedPrivateKey String                     @map("encrypted_private_key")
   kdfSalt             String                     @map("kdf_salt")
@@ -77,8 +77,8 @@ model EncryptedRecord {
   gmKeyWrap      String?                    @map("gm_key_wrap")
   selfKeyWrap    String?                    @map("self_key_wrap")
   // HMAC under a key derived from the INVITEE audience key over the record's identity and
-  // ciphertext: proves an invitee wrote it. Null only for format version 1 records
-  mac            String?
+  // ciphertext: proves an invitee wrote it
+  mac            String 
   createdAt      TimestamptzString          @default(now()) @map("created_at")
   updatedAt      TimestamptzString @onCreate(now()) @onUpdate(now()) @map("updated_at")
 
