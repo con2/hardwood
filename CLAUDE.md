@@ -58,7 +58,9 @@ touching the contract, migrations or queries. Key points:
 - Production applies migrations with `src/bin/migrate.mjs` (ORM command family only) so the
   migrator image stays small; local development uses the `prisma` CLI.
 - Prisma only appends native enum values: add new values at the end of the enum.
-- `pg` and `@types/pg` stay pinned to the versions the Prisma runtime bundles.
+- `pg` and `@types/pg` are peer dependencies of the Prisma runtime, not bundled with it. Keep both
+  inside the ranges it declares (`npm view @prisma/orm-postgres@<ver> peerDependencies`), so that
+  the `pg.Pool` passed to Prisma and the `pg` types Prisma declares come from one copy.
 - The CLI's "Prisma agent skills are out of date" warning is expected: skills are read from
   `node_modules`, and `prisma skills sync` is not used here.
 
