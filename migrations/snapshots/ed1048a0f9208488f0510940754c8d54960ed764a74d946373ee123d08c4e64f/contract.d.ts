@@ -33,11 +33,11 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'d09a08c99ecb0da4b9fdb2777956608f382f4b8c4c458541adeb8c6791ed7475'>;
+  StorageHashBase<'ed1048a0f9208488f0510940754c8d54960ed764a74d946373ee123d08c4e64f'>;
 export type ExecutionHash =
-  ExecutionHashBase<'cf36cdbe7100fdd042f391d9fea8d4683040a6222d9739a5756136c9e05cb6d3'>;
+  ExecutionHashBase<'2372db9cfd23fdec0afe6b4cde4bee56449d9991cf14721893c0424ab46dd3ce'>;
 export type ProfileHash =
-  ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
+  ProfileHashBase<'3de1f051c953eb64e1df3283d71dfd07b8c28f30c43ef1801c470b19c90d97f6'>;
 
 export type CodecTypes = PgTypes;
 export type LaneCodecTypes = CodecTypes;
@@ -254,7 +254,6 @@ export type FieldOutputTypes = {
       readonly inviteeKeyWrap: CodecTypes['pg/text@1']['output'] | null;
       readonly gmKeyWrap: CodecTypes['pg/text@1']['output'] | null;
       readonly selfKeyWrap: CodecTypes['pg/text@1']['output'] | null;
-      readonly mac: CodecTypes['pg/text@1']['output'] | null;
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
     };
@@ -268,12 +267,6 @@ export type FieldOutputTypes = {
       readonly gmKeyRecoveryWrap: CodecTypes['pg/text@1']['output'];
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
-    };
-    readonly Feedback: {
-      readonly id: CodecTypes['pg/uuid@1']['output'];
-      readonly ciphertext: CodecTypes['pg/text@1']['output'];
-      readonly gmKeyWrap: CodecTypes['pg/text@1']['output'];
-      readonly mac: CodecTypes['pg/text@1']['output'];
     };
     readonly Survey: {
       readonly slug: 'vetting' | 'practical';
@@ -290,14 +283,12 @@ export type FieldOutputTypes = {
       readonly isGm: CodecTypes['pg/bool@1']['output'];
       readonly passwordPending: CodecTypes['pg/bool@1']['output'];
       readonly publicKey: CodecTypes['pg/text@1']['output'];
-      readonly publicKeyBinding: CodecTypes['pg/text@1']['output'] | null;
       readonly encryptedPrivateKey: CodecTypes['pg/text@1']['output'];
       readonly kdfSalt: CodecTypes['pg/text@1']['output'];
       readonly kdfParams: CodecTypes['pg/jsonb@1']['output'];
       readonly inviteeKeyWrap: CodecTypes['pg/text@1']['output'];
       readonly gmKeyWrap: CodecTypes['pg/text@1']['output'] | null;
       readonly failedSignIns: CodecTypes['pg/int4@1']['output'];
-      readonly sessionEpoch: CodecTypes['pg/int4@1']['output'];
       readonly lockedUntil: CodecTypes['pg/timestamptz-string@1']['output'] | null;
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
@@ -319,7 +310,6 @@ export type FieldInputTypes = {
       readonly inviteeKeyWrap: CodecTypes['pg/text@1']['input'] | null;
       readonly gmKeyWrap: CodecTypes['pg/text@1']['input'] | null;
       readonly selfKeyWrap: CodecTypes['pg/text@1']['input'] | null;
-      readonly mac: CodecTypes['pg/text@1']['input'] | null;
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['input'];
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['input'];
     };
@@ -333,12 +323,6 @@ export type FieldInputTypes = {
       readonly gmKeyRecoveryWrap: CodecTypes['pg/text@1']['input'];
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['input'];
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['input'];
-    };
-    readonly Feedback: {
-      readonly id: CodecTypes['pg/uuid@1']['input'];
-      readonly ciphertext: CodecTypes['pg/text@1']['input'];
-      readonly gmKeyWrap: CodecTypes['pg/text@1']['input'];
-      readonly mac: CodecTypes['pg/text@1']['input'];
     };
     readonly Survey: {
       readonly slug: 'vetting' | 'practical';
@@ -355,14 +339,12 @@ export type FieldInputTypes = {
       readonly isGm: CodecTypes['pg/bool@1']['input'];
       readonly passwordPending: CodecTypes['pg/bool@1']['input'];
       readonly publicKey: CodecTypes['pg/text@1']['input'];
-      readonly publicKeyBinding: CodecTypes['pg/text@1']['input'] | null;
       readonly encryptedPrivateKey: CodecTypes['pg/text@1']['input'];
       readonly kdfSalt: CodecTypes['pg/text@1']['input'];
       readonly kdfParams: CodecTypes['pg/jsonb@1']['input'];
       readonly inviteeKeyWrap: CodecTypes['pg/text@1']['input'];
       readonly gmKeyWrap: CodecTypes['pg/text@1']['input'] | null;
       readonly failedSignIns: CodecTypes['pg/int4@1']['input'];
-      readonly sessionEpoch: CodecTypes['pg/int4@1']['input'];
       readonly lockedUntil: CodecTypes['pg/timestamptz-string@1']['input'] | null;
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['input'];
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['input'];
@@ -383,7 +365,6 @@ export type StorageColumnTypes = {
         | 'PRACTICAL_RESPONSE'
         | 'PLAYER_ATTRIBUTES'
         | 'CASTING_RESULT';
-      readonly mac: CodecTypes['pg/text@1']['output'] | null;
       readonly owner_id: CodecTypes['pg/uuid@1']['output'];
       readonly self_key_wrap: CodecTypes['pg/text@1']['output'] | null;
       readonly updated_at: CodecTypes['pg/timestamptz-string@1']['output'];
@@ -398,12 +379,6 @@ export type StorageColumnTypes = {
       readonly invitee_key_wrap: CodecTypes['pg/text@1']['output'];
       readonly privacy_policy: CodecTypes['pg/text@1']['output'];
       readonly updated_at: CodecTypes['pg/timestamptz-string@1']['output'];
-    };
-    readonly feedback: {
-      readonly ciphertext: CodecTypes['pg/text@1']['output'];
-      readonly gm_key_wrap: CodecTypes['pg/text@1']['output'];
-      readonly id: CodecTypes['pg/uuid@1']['output'];
-      readonly mac: CodecTypes['pg/text@1']['output'];
     };
     readonly survey: {
       readonly ciphertext: CodecTypes['pg/text@1']['output'];
@@ -427,8 +402,6 @@ export type StorageColumnTypes = {
       readonly locked_until: CodecTypes['pg/timestamptz-string@1']['output'] | null;
       readonly password_pending: CodecTypes['pg/bool@1']['output'];
       readonly public_key: CodecTypes['pg/text@1']['output'];
-      readonly public_key_binding: CodecTypes['pg/text@1']['output'] | null;
-      readonly session_epoch: CodecTypes['pg/int4@1']['output'];
       readonly status: 'INVITED' | 'REVOKED' | 'ENTERED' | 'WITHDRAWN';
       readonly updated_at: CodecTypes['pg/timestamptz-string@1']['output'];
     };
@@ -448,7 +421,6 @@ export type StorageColumnInputTypes = {
         | 'PRACTICAL_RESPONSE'
         | 'PLAYER_ATTRIBUTES'
         | 'CASTING_RESULT';
-      readonly mac: CodecTypes['pg/text@1']['input'] | null;
       readonly owner_id: CodecTypes['pg/uuid@1']['input'];
       readonly self_key_wrap: CodecTypes['pg/text@1']['input'] | null;
       readonly updated_at: CodecTypes['pg/timestamptz-string@1']['input'];
@@ -463,12 +435,6 @@ export type StorageColumnInputTypes = {
       readonly invitee_key_wrap: CodecTypes['pg/text@1']['input'];
       readonly privacy_policy: CodecTypes['pg/text@1']['input'];
       readonly updated_at: CodecTypes['pg/timestamptz-string@1']['input'];
-    };
-    readonly feedback: {
-      readonly ciphertext: CodecTypes['pg/text@1']['input'];
-      readonly gm_key_wrap: CodecTypes['pg/text@1']['input'];
-      readonly id: CodecTypes['pg/uuid@1']['input'];
-      readonly mac: CodecTypes['pg/text@1']['input'];
     };
     readonly survey: {
       readonly ciphertext: CodecTypes['pg/text@1']['input'];
@@ -492,8 +458,6 @@ export type StorageColumnInputTypes = {
       readonly locked_until: CodecTypes['pg/timestamptz-string@1']['input'] | null;
       readonly password_pending: CodecTypes['pg/bool@1']['input'];
       readonly public_key: CodecTypes['pg/text@1']['input'];
-      readonly public_key_binding: CodecTypes['pg/text@1']['input'] | null;
-      readonly session_epoch: CodecTypes['pg/int4@1']['input'];
       readonly status: 'INVITED' | 'REVOKED' | 'ENTERED' | 'WITHDRAWN';
       readonly updated_at: CodecTypes['pg/timestamptz-string@1']['input'];
     };
@@ -557,12 +521,6 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
                 readonly self_key_wrap: {
-                  readonly dataType: 'pg/text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: true;
-                  readonly many: false;
-                };
-                readonly mac: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: true;
@@ -674,38 +632,6 @@ type ContractBase = Omit<
               indexes: readonly [];
               foreignKeys: readonly [];
             };
-            readonly feedback: {
-              columns: {
-                readonly id: {
-                  readonly dataType: 'pg/uuid';
-                  readonly codecId: 'pg/uuid@1';
-                  readonly nullable: false;
-                  readonly many: false;
-                };
-                readonly ciphertext: {
-                  readonly dataType: 'pg/text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: false;
-                  readonly many: false;
-                };
-                readonly gm_key_wrap: {
-                  readonly dataType: 'pg/text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: false;
-                  readonly many: false;
-                };
-                readonly mac: {
-                  readonly dataType: 'pg/text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: false;
-                  readonly many: false;
-                };
-              };
-              primaryKey: { readonly columns: readonly ['id'] };
-              uniques: readonly [];
-              indexes: readonly [];
-              foreignKeys: readonly [];
-            };
             readonly survey: {
               columns: {
                 readonly slug: {
@@ -803,12 +729,6 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
-                readonly public_key_binding: {
-                  readonly dataType: 'pg/text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: true;
-                  readonly many: false;
-                };
                 readonly encrypted_private_key: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
@@ -840,16 +760,6 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
                 readonly failed_sign_ins: {
-                  readonly dataType: 'pg/int4';
-                  readonly codecId: 'pg/int4@1';
-                  readonly nullable: false;
-                  readonly default: {
-                    readonly kind: 'literal';
-                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
-                  };
-                  readonly many: false;
-                };
-                readonly session_epoch: {
                   readonly dataType: 'pg/int4';
                   readonly codecId: 'pg/int4@1';
                   readonly nullable: false;
@@ -922,7 +832,6 @@ type ContractBase = Omit<
     };
     readonly event: { readonly namespace: 'public' & NamespaceId; readonly model: 'Event' };
     readonly survey: { readonly namespace: 'public' & NamespaceId; readonly model: 'Survey' };
-    readonly feedback: { readonly namespace: 'public' & NamespaceId; readonly model: 'Feedback' };
   };
   readonly domain: {
     readonly namespaces: {
@@ -962,10 +871,6 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
-              readonly mac: {
-                readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
               readonly createdAt: {
                 readonly nullable: false;
                 readonly type: {
@@ -1002,7 +907,6 @@ type ContractBase = Omit<
                 readonly inviteeKeyWrap: { readonly column: 'invitee_key_wrap' };
                 readonly gmKeyWrap: { readonly column: 'gm_key_wrap' };
                 readonly selfKeyWrap: { readonly column: 'self_key_wrap' };
-                readonly mac: { readonly column: 'mac' };
                 readonly createdAt: { readonly column: 'created_at' };
                 readonly updatedAt: { readonly column: 'updated_at' };
               };
@@ -1067,37 +971,6 @@ type ContractBase = Omit<
                 readonly gmKeyRecoveryWrap: { readonly column: 'gm_key_recovery_wrap' };
                 readonly createdAt: { readonly column: 'created_at' };
                 readonly updatedAt: { readonly column: 'updated_at' };
-              };
-            };
-          };
-          readonly Feedback: {
-            readonly fields: {
-              readonly id: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
-              };
-              readonly ciphertext: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
-              readonly gmKeyWrap: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
-              readonly mac: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
-            };
-            readonly relations: Record<string, never>;
-            readonly storage: {
-              readonly table: 'feedback';
-              readonly namespaceId: 'public';
-              readonly fields: {
-                readonly id: { readonly column: 'id' };
-                readonly ciphertext: { readonly column: 'ciphertext' };
-                readonly gmKeyWrap: { readonly column: 'gm_key_wrap' };
-                readonly mac: { readonly column: 'mac' };
               };
             };
           };
@@ -1181,10 +1054,6 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
-              readonly publicKeyBinding: {
-                readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
               readonly encryptedPrivateKey: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -1206,10 +1075,6 @@ type ContractBase = Omit<
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
               readonly failedSignIns: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
-              };
-              readonly sessionEpoch: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
@@ -1259,14 +1124,12 @@ type ContractBase = Omit<
                 readonly isGm: { readonly column: 'is_gm' };
                 readonly passwordPending: { readonly column: 'password_pending' };
                 readonly publicKey: { readonly column: 'public_key' };
-                readonly publicKeyBinding: { readonly column: 'public_key_binding' };
                 readonly encryptedPrivateKey: { readonly column: 'encrypted_private_key' };
                 readonly kdfSalt: { readonly column: 'kdf_salt' };
                 readonly kdfParams: { readonly column: 'kdf_params' };
                 readonly inviteeKeyWrap: { readonly column: 'invitee_key_wrap' };
                 readonly gmKeyWrap: { readonly column: 'gm_key_wrap' };
                 readonly failedSignIns: { readonly column: 'failed_sign_ins' };
-                readonly sessionEpoch: { readonly column: 'session_epoch' };
                 readonly lockedUntil: { readonly column: 'locked_until' };
                 readonly createdAt: { readonly column: 'created_at' };
                 readonly updatedAt: { readonly column: 'updated_at' };
@@ -1277,24 +1140,14 @@ type ContractBase = Omit<
       };
     };
   };
-  readonly capabilities: {
-    readonly postgres: {
-      readonly distinctOn: true;
-      readonly jsonAgg: true;
-      readonly lateral: true;
-      readonly limit: true;
-      readonly orderBy: true;
-      readonly returning: true;
-    };
-    readonly sql: {
-      readonly checkConstraint: true;
-      readonly defaultInInsert: true;
-      readonly enums: true;
-      readonly lateral: true;
-      readonly returning: true;
-      readonly scalarList: true;
-    };
-  };
+  readonly requiredCapabilities: readonly (
+    | 'db.checkConstraint'
+    | 'db.defaultInInsert'
+    | 'db.distinctOn'
+    | 'db.lateral'
+    | 'db.returning'
+    | 'db.scalarList'
+  )[];
   readonly extensions: {};
   readonly execution: {
     readonly executionHash: ExecutionHash;
@@ -1325,14 +1178,6 @@ type ContractBase = Omit<
           };
           readonly onCreate: { readonly kind: 'generator'; readonly id: 'timestampNow' };
           readonly onUpdate: { readonly kind: 'generator'; readonly id: 'timestampNow' };
-        },
-        {
-          readonly ref: {
-            readonly entry: 'feedback';
-            readonly field: 'id';
-            readonly namespace: 'public';
-          };
-          readonly onCreate: { readonly kind: 'generator'; readonly id: 'uuidv4' };
         },
         {
           readonly ref: {

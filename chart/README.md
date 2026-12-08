@@ -27,30 +27,48 @@ create database larpithardwood owner larpithardwood template template0 encoding 
   locale_provider icu icu_locale 'fi-FI';
 ```
 
-The `migrate` init container applies migrations on every rollout, and only ever runs
-`migration check` and `db migrate`. **Never run `prisma db update` (or `db init`) against the
-production database**: it plans destructive changes from the contract instead of applying the
-reviewed migrations.
+The `migrate` init container runs `src/bin/deploy-migrate.sh` on every rollout: `migration check`,
+then `db migrate`. **Never run `prisma db update` (or `db init`) against the production
+database**: it plans destructive changes from the contract instead of applying the reviewed
+migrations.
 
-### Re-signing after a Prisma release that restamps the contract
+Prisma keeps its own records in the schema `prisma`: `signatures` (which contract the database
+was last brought to), `ledger` and `contract`. `db migrate` decides what to apply from the
+signature alone.
 
-Some Prisma 8 release candidates change how a contract is stored without changing the schema it
-describes. Every storage hash then changes: the snapshot directories are renamed, but the
-database marker still names the old hash, so `db migrate` has nowhere to start from. Sign the
-database at the last migration it has applied before the first build on the new release rolls
-out; `db sign` verifies the live schema against that contract first, so it fails rather than
-mislabels a mismatching database. The deploy then applies the remaining migrations.
+### The move from Prisma 8 rc.25 to rc.28
 
-```sh
-kubectl -n larpit-hardwood run hardwood-sign --rm -it --restart=Never \
-  --image=ghcr.io/con2/hardwood:<short sha>-migrate \
-  --overrides='{"spec":{"containers":[{"name":"sign","image":"ghcr.io/con2/hardwood:<short sha>-migrate","command":["node","src/bin/migrate.mjs","db","sign","<last applied migration directory>"],"envFrom":[{"secretRef":{"name":"hardwood"}}]}]}}'
-```
+Prisma 8.0.0-rc.26 changed how every contract hash is computed and moved Prisma's records from
+the schema `prisma_contract` to `prisma`. A database that rc.25 or earlier signed therefore names
+a hash that is no longer in the migration graph. `deploy-migrate.sh` handles it: when
+`db verify --signature-only` reports the situation `releaseCandidateSchema`, it runs
+`db sign --no-advance-ref` before `db migrate`. `db sign` moves the records, checks the live
+schema against the contract and only then writes the signature, so it fails rather than mislabels
+a database that does not match. The first rollout on rc.28 moved the head from `69290de9…` to
+`0004bd8c…`.
 
-The `<short sha>` must be the new build, since only its image carries the renamed graph. The
-rc.9 to rc.23 upgrade moved the marker of `20261113T1024_feedback` from `8b2fd060…` to
-`d09a08c9…`; the empty `20261113T2045_prisma_8_rc_23_contract` migration then moves it to
-`ef040957…`.
+- **Roll forward only.** A build from before the upgrade does not see the records in `prisma`:
+  its init container would create an empty `prisma_contract` and apply every migration again from
+  the first. Never `helm rollback` to, or redeploy, a commit older than the upgrade.
+- If a rollout stops after the records moved but before the signature was written, the next
+  `db migrate` fails with `MIGRATION.SIGNATURE_NOT_IN_GRAPH` and the guard no longer fires. Sign
+  by hand, then roll out again:
+
+  ```sh
+  kubectl -n larpit-hardwood run hardwood-sign --rm -it --restart=Never \
+    --image=ghcr.io/con2/hardwood:<short sha>-migrate \
+    --overrides='{"spec":{"containers":[{"name":"sign","image":"ghcr.io/con2/hardwood:<short sha>-migrate","command":["node","src/bin/migrate.mjs","db","sign","--no-advance-ref"],"envFrom":[{"secretRef":{"name":"hardwood"}}]}]}}'
+  ```
+
+  Without an argument `db sign` signs the current contract, which is right only when no migration
+  is pending on the database. Otherwise name the directory of the last migration it has applied
+  (`db sign --no-advance-ref <migration directory>`), and the rollout applies the rest.
+
+- Once production has rolled out on rc.28, remove the guard from `deploy-migrate.sh`: left in
+  place it does nothing, but it is one more thing to read.
+
+Prisma states that the hash rules do not change again within Prisma 8, so later upgrades should
+not need any of this.
 
 ## Prerequisites per namespace
 

@@ -54,8 +54,17 @@ touching the contract, migrations or queries. Key points:
   migration file, never edited by hand. `migration plan` chains from the `db` ref
   (`migrations/app/refs/db.json`); always apply locally with `npm run db:migrate:dev` so the ref
   advances, and commit the ref with the migration.
-- Production applies migrations with `src/bin/migrate.mjs` (ORM command family only) so the
-  migrator image stays small; local development uses the `prisma` CLI.
+- Production applies migrations with `src/bin/deploy-migrate.sh`, which runs `src/bin/migrate.mjs`
+  (ORM command family only) so the migrator image stays small; local development uses the
+  `prisma` CLI. The migrator image has no `prisma` package, which is why `@prisma/cli-engine`
+  stays in `package.json` and `prisma.config.ts` imports `definePrismaConfig` from it rather than
+  from `prisma/config`.
+- Prisma packages are pinned exactly and move together: `@prisma/orm-postgres` and the platform
+  packages it names as peers (`@prisma/orm-framework`, `-family-sql`, `-target-postgres`,
+  `-toolchain`) share a version, the `prisma` CLI is the release whose own dependency on
+  `@prisma/orm-toolchain` names that version (`npm view prisma@<ver> dependencies`), and
+  `@prisma/cli-engine` is what that toolchain lists as a peer. A package added to that set also
+  goes in the `keep` list of the migrator stage in the `Dockerfile`.
 - Prisma only appends native enum values: add new values at the end of the enum.
 - `pg` and `@types/pg` are peer dependencies of the Prisma runtime, not bundled with it. Keep both
   inside the ranges it declares (`npm view @prisma/orm-postgres@<ver> peerDependencies`), so that
