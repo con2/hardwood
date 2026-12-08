@@ -9,7 +9,6 @@ import { kdfPepper, publicUrl } from "@/config";
 import {
   bindPublicKey,
   hasIdentity,
-  keysMatchUser,
   unlockKeys,
   decryptPrivateKey,
   verifiedPublicKey,
@@ -23,14 +22,12 @@ import {
   generateKeyPair,
   generateSalt,
   hashToken,
-  isKdfParams,
   open,
   publicKeyFromPrivate,
   randomToken,
   seal,
   toBase64Url,
   wrap,
-  type KdfParams,
 } from "@/crypto/primitives";
 import { readRecord, rewrapSelfKeys, writeRecord } from "@/crypto/records";
 import { parseDates } from "@/prisma/dates";
@@ -56,10 +53,6 @@ async function inTransaction<T>(
 function requireGmKey(keys: AudienceKeys): Uint8Array {
   if (!keys.gmKey) throw new Error("GM keys required");
   return keys.gmKey;
-}
-
-function isPeppered(params: KdfParams): boolean {
-  return params.algorithm === "argon2id" && params.peppered === true;
 }
 
 /** The private key encrypted under a fresh salt and the default KDF parameters. */
@@ -240,25 +233,6 @@ export async function signIn(
     await db.orm.public.User.where({ id: user.id }).update({
       failedSignIns: 0,
       lockedUntil: null,
-    });
-  }
-
-  // The password is in hand only now: move keys from before the pepper to the default parameters.
-  if (isKdfParams(user.kdfParams) && !isPeppered(user.kdfParams)) {
-    await db.orm.public.User.where({ id: user.id }).update(
-      await encryptPrivateKey(keys.privateKey, password),
-    );
-  }
-
-  // The unlocked private key proves that `publicKey` is this user's, and the session holds the
-  // INVITEE key the binding needs.
-  if (!user.publicKeyBinding && keysMatchUser(keys, user)) {
-    await db.orm.public.User.where({ id: user.id }).update({
-      publicKeyBinding: bindPublicKey(
-        user.id,
-        publicKeyFromPrivate(keys.privateKey),
-        keys.inviteeKey,
-      ),
     });
   }
 

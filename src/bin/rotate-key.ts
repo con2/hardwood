@@ -15,7 +15,7 @@ import { parseArgs } from "node:util";
 import { cliSecret } from "@/config";
 import { fromBase64Url, randomKey, toBase64Url } from "@/crypto/primitives";
 import { GmKeyMismatch } from "@/crypto/records";
-import { NeedsUpgrade, rotateGmKey, rotateInviteeKey } from "@/models/rotation";
+import { rotateGmKey, rotateInviteeKey } from "@/models/rotation";
 import { pool } from "@/prisma/pool";
 
 import { runCli, unlock, UsageError } from "./unlock";
@@ -58,9 +58,6 @@ async function main() {
       lines.push("INVITEE key rotated. Everyone signs in again.");
     }
   } catch (error) {
-    if (error instanceof NeedsUpgrade) {
-      throw new UsageError("Run `npm run upgrade` first. Nothing was changed.");
-    }
     if (error instanceof GmKeyMismatch) {
       throw new UsageError(
         "Event.gmPublicKey (or GM_PUBLIC_KEY) does not match the GM key. Nothing was changed.",

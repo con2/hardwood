@@ -1,11 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import {
-  keysMatchUser,
-  UnboundKey,
-  verifiedPublicKey,
-  type Keys,
-} from "@/crypto/keys";
+import { keysMatchUser, UnboundKey, type Keys } from "@/crypto/keys";
 import {
   CannotDecrypt,
   readEventSettings,
@@ -15,18 +10,9 @@ import {
   writeRecord,
 } from "@/crypto/records";
 import { unlockWithRecoveryKey, WrongRecoveryKey } from "@/crypto/recovery";
-import {
-  defaultKdfParams,
-  deriveKek,
-  generateSalt,
-  initialPasswordPattern,
-  toBase64Url,
-  wrap,
-  type KdfParams,
-} from "@/crypto/primitives";
+import { initialPasswordPattern } from "@/crypto/primitives";
 import { db } from "@/prisma/db";
 import { RecordKind, SurveySlug, UserStatus } from "@/prisma/enums";
-import { toJson } from "@/prisma/json";
 import { pool } from "@/prisma/pool";
 import { execute, sql } from "@/prisma/sql";
 import { testFlags } from "@/test/flags";
@@ -346,57 +332,6 @@ describe("users", () => {
       UnboundKey,
     );
     expect((await getUser(invite.userId))!.isGm).toBe(false);
-  });
-
-  it("sign-in writes a missing key binding", async () => {
-    const invite = await createInvite(
-      { discordHandle: "unbound", isGm: false },
-      gmKeys,
-    );
-    const bound = (await getUser(invite.userId))!.publicKeyBinding;
-    expect(bound).not.toBeNull();
-    // A row from before key bindings existed.
-    await db.orm.public.User.where({ id: invite.userId }).update({
-      publicKeyBinding: null,
-    });
-    await signInOk(invite.token, invite.initialPassword);
-    const user = (await getUser(invite.userId))!;
-    expect(user.publicKeyBinding).not.toBeNull();
-    expect(
-      Buffer.from(verifiedPublicKey(user, gmKeys.inviteeKey)).equals(
-        Buffer.from(user.publicKey, "base64url"),
-      ),
-    ).toBe(true);
-  });
-
-  it("moves a key from before the pepper to the peppered parameters on sign-in", async () => {
-    const invite = await createInvite(
-      { discordHandle: "unpeppered", isGm: false },
-      gmKeys,
-    );
-    const { privateKey } = await signInOk(invite.token, invite.initialPassword);
-    const legacyParams: KdfParams = {
-      algorithm: "argon2id",
-      memory: 1024,
-      passes: 1,
-      parallelism: 1,
-    };
-    const salt = generateSalt();
-    await db.orm.public.User.where({ id: invite.userId }).update({
-      encryptedPrivateKey: wrap(
-        privateKey,
-        await deriveKek(invite.initialPassword, salt, legacyParams),
-      ),
-      kdfSalt: toBase64Url(salt),
-      kdfParams: toJson(legacyParams),
-    });
-
-    await signInOk(invite.token, invite.initialPassword);
-    expect((await getUser(invite.userId))!.kdfParams).toEqual(defaultKdfParams);
-    const keys = await signInOk(invite.token, invite.initialPassword);
-    expect(Buffer.from(keys.privateKey).equals(Buffer.from(privateKey))).toBe(
-      true,
-    );
   });
 
   it("refuses REVOKED invitees after a correct password only", async () => {

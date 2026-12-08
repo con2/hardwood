@@ -90,7 +90,7 @@ helm upgrade --install hardwood chart --namespace larpit-hardwood \
 
 ## Running the command-line tools
 
-`init`, `add-gm`, `upgrade` and `rotate-key` handle the recovery key, GM passwords and audience
+`init`, `add-gm` and `rotate-key` handle the recovery key, GM passwords and audience
 keys. Run them from a laptop checkout of the deployed commit against a port-forwarded database,
 so that none of that passes through the pod:
 
@@ -147,8 +147,8 @@ shown only once, and the GM public key. Running it again does nothing.
 Invitees seal data for the GMs to `GM_PUBLIC_KEY` (`event.gmPublicKey`), not to the copy in the
 database, which anyone with write access could replace. GM pages check the GM key against both
 and fail with an error when either differs: then the database row or the chart value has been
-changed, and nothing should be deployed until someone finds out which. `init`, `add-gm`,
-`upgrade` and `rotate-key --audience gm` print the right value.
+changed, and nothing should be deployed until someone finds out which. `init`, `add-gm` and
+`rotate-key --audience gm` print the right value.
 
 ## Adding GMs
 
@@ -168,27 +168,6 @@ npm run add-gm -- --discord-handle <handle>
 
 A new GM invitation prints its link and initial password once; hand them over Discord as above.
 A promoted user gets the GM key on their next sign-in.
-
-## Upgrading data from before the cryptography review fixes
-
-Data written before the 2026-10-29 fixes (unbound public keys, records without authenticators)
-is converted once with `npm run upgrade`. The order matters, because the commit that drops the
-old formats makes unconverted data unreadable:
-
-1. Add `KDF_PEPPER` to the Secret and keep a copy with the recovery key. The server refuses to
-   start without it.
-
-   ```sh
-   kubectl -n larpit-hardwood patch secret hardwood --type merge \
-     -p "{\"stringData\":{\"KDF_PEPPER\":\"$(openssl rand -base64 32)\"}}"
-   ```
-
-2. Set `event.gmPublicKey` in `values-production.yaml` to the current
-   `select gm_public_key from event` (the next step checks it), and deploy the commits up to
-   `rotate-key`, but not the one that drops the old formats. Everyone signs in again once.
-3. Run `npm run upgrade` with the recovery key as above. It checks the GM public key, binds every
-   public key, rewrites every old record and prints counts. Running it again changes nothing.
-4. Sign in as a GM and as an invitee and check Flags and Players, then deploy the rest.
 
 ## Rotating keys
 

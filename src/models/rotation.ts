@@ -10,11 +10,9 @@ import {
   type AudienceKeys,
 } from "@/crypto/keys";
 import {
-  blobVersion,
   generateKeyPair,
   open,
   randomKey,
-  recordFormatVersion,
   seal,
   toBase64Url,
   unwrap,
@@ -26,29 +24,9 @@ import {
   rewriteEventSettingsAndSurveys,
   verifyGmKey,
 } from "@/crypto/records";
-import { db, type Queryable, type Transaction } from "@/prisma/db";
+import { db, type Transaction } from "@/prisma/db";
 
 type RotationKeys = AudienceKeys & { gmKey: Uint8Array };
-
-/** Data from before the cryptography review fixes is left: `npm run upgrade` first. */
-export class NeedsUpgrade extends Error {
-  constructor() {
-    super("Run the upgrade before rotating keys");
-    this.name = "NeedsUpgrade";
-  }
-}
-
-async function requireUpgraded(tx: Queryable): Promise<void> {
-  const users = await tx.orm.public.User.select("publicKeyBinding").all();
-  const records =
-    await tx.orm.public.EncryptedRecord.select("ciphertext").all();
-  if (
-    users.some((user) => !user.publicKeyBinding) ||
-    records.some((row) => blobVersion(row.ciphertext) !== recordFormatVersion)
-  ) {
-    throw new NeedsUpgrade();
-  }
-}
 
 /** Both audience keys wrapped under the recovery key, which may be a new one. */
 function recoveryWraps(
@@ -78,7 +56,6 @@ export async function rotateGmKey(
   const next = generateKeyPair();
 
   await db.transaction(async (tx: Transaction) => {
-    await requireUpgraded(tx);
     if (demote && !(await tx.orm.public.User.first({ id: demote }))) {
       throw new Error("User not found");
     }
@@ -134,8 +111,6 @@ export async function rotateInviteeKey(
   const nextKey = randomKey();
 
   await db.transaction(async (tx: Transaction) => {
-    await requireUpgraded(tx);
-
     for (const row of await tx.orm.public.EncryptedRecord.all()) {
       await tx.orm.public.EncryptedRecord.where({ id: row.id }).update({
         inviteeKeyWrap: row.inviteeKeyWrap

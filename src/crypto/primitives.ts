@@ -338,8 +338,7 @@ function padWithSpaces(bytes: Buffer, blockSize: number): Buffer {
 /**
  * JSON → UTF-8 → padding → AES-256-GCM. `aad` binds the ciphertext to its row so ciphertexts cannot be
  * swapped between rows: a record's identity (format version 2), or the table key of the event
- * settings and survey schemas (version 1). Version 1 records, bound to their id alone, are read
- * by passing the id as a string.
+ * settings and survey schemas (version 1).
  */
 export function encryptJson(
   value: unknown,

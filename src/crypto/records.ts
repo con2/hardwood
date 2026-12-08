@@ -226,31 +226,6 @@ function decryptRecord<K extends RecordKind>(
   }
 }
 
-/**
- * Rewrites a record of format version 1 in the current format, with the same data key and
- * audiences. For `npm run upgrade` only: it trusts the record, which readers no longer do.
- */
-export async function upgradeVersion1Record(
-  row: RecordRow,
-  keys: AudienceKeys,
-  tx: Queryable,
-): Promise<void> {
-  const dataKey = openDataKey(row, row.ownerId, keys);
-  if (!dataKey) throw new CannotDecrypt(row.kind);
-  let content: RecordContents[RecordKind];
-  try {
-    content = decryptJson(row.ciphertext, dataKey, row.id);
-  } catch (error) {
-    if (error instanceof DecryptionError) throw new CannotDecrypt(row.kind);
-    throw error;
-  }
-  const audiences: Audience[] = [];
-  if (row.inviteeKeyWrap) audiences.push("INVITEE");
-  if (row.gmKeyWrap) audiences.push("GM");
-  if (row.selfKeyWrap) audiences.push("SELF");
-  await writeRecord(row.kind, row.ownerId, content, audiences, keys, { tx });
-}
-
 export async function readRecord<K extends RecordKind>(
   kind: K,
   ownerId: string,

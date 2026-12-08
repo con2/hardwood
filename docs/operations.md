@@ -171,7 +171,6 @@ recovery key is generated and printed once: the old one stops working.
 - INVITEE rotation re-wraps every INVITEE data key, recomputes record and feedback macs and key
   bindings and
   signs everyone out. No deploy is needed.
-- Both refuse to run until `npm run upgrade` has converted all data.
 
 ## Security notes
 
@@ -199,8 +198,7 @@ decrypt it. The privacy policy and the recovery wraps of the audience keys are t
 `KDF_PEPPER` is a secret input to the password KDF, so a database backup alone does not allow
 guessing passwords offline. **Losing it loses every password unlock**: nobody can sign in, but
 the recovery key still opens the audience keys, from which a GM can be re-invited
-(`add-gm`) and every other password reset. Store a copy next to the recovery key. Passwords set
-before the pepper existed are moved to it on their owner's next sign-in.
+(`add-gm`) and every other password reset. Store a copy next to the recovery key.
 
 ## After the event
 

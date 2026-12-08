@@ -28,9 +28,8 @@ signed-in session. Single-tenant: one deployment per event. Next.js 16 App Route
 - `npm test` (unit, `*.test.ts`), `npm run test:integration` (`*.integration.test.ts`, migrates and uses `TEST_DATABASE_URL`)
 - `npm run db:plan -- <slug>` – emit contract and plan a migration; `npm run db:migrate:dev` – apply and advance the `db` ref
 - `npm run db:verify` – check the dev database against the contract
-- `npm run init`, `add-gm`, `upgrade`, `rotate-key` – operator tools in `src/bin/` (shared unlock
-  and error handling in `unlock.ts`; logic in `src/models/bootstrap.ts`, `upgrade.ts`,
-  `rotation.ts`)
+- `npm run init`, `add-gm`, `rotate-key` – operator tools in `src/bin/` (shared unlock
+  and error handling in `unlock.ts`; logic in `src/models/bootstrap.ts`, `rotation.ts`)
 
 ## Prisma 8 is not Prisma 7
 
@@ -67,7 +66,7 @@ touching the contract, migrations or queries. Key points:
 ## Auth and crypto
 
 - Keys: each user's X25519 private key is stored encrypted under an Argon2id key from their
-  password and `KDF_PEPPER` (`User.encryptedPrivateKey`; sign-in moves unpeppered keys over);
+  password and `KDF_PEPPER` (`User.encryptedPrivateKey`);
   the INVITEE and GM audience keys are sealed to their public key. The GM audience key doubles as
   an X25519 private key whose public half is `Event.gmPublicKey`, so anyone can wrap data keys to
   the GMs. The recovery key (printed once by `npm run init`) unwraps both audience keys from
