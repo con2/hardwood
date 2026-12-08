@@ -1,4 +1,4 @@
-FROM node:24 AS deps
+FROM node:26 AS deps
 WORKDIR /usr/src/app
 COPY package.json package-lock.json ./
 RUN npm ci
@@ -7,7 +7,7 @@ RUN npm ci
 FROM deps AS prod-deps
 RUN npm prune --omit=dev
 
-FROM node:24 AS builder
+FROM node:26 AS builder
 WORKDIR /usr/src/app
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV PRISMA_DISABLE_TELEMETRY=1
@@ -19,7 +19,7 @@ RUN npm run build
 
 # Init container that applies migrations. Installs only the ORM engine packages (pinned in
 # package.json) instead of the full `prisma` CLI, which pulls in ~1 GB of deployment tooling.
-FROM node:24-slim AS migrator
+FROM node:26-slim AS migrator
 WORKDIR /usr/src/app
 ENV PRISMA_DISABLE_TELEMETRY=1
 COPY package.json ./
@@ -36,7 +36,7 @@ COPY src/bin/migrate.mjs src/bin/migrate.mjs
 COPY migrations migrations
 CMD ["node", "src/bin/migrate.mjs", "db", "migrate"]
 
-FROM node:24-slim AS runner
+FROM node:26-slim AS runner
 WORKDIR /usr/src/app
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1

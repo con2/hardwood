@@ -22,7 +22,7 @@ spec:
       enableServiceLinks: false
       automountServiceAccountToken: false
       securityContext:
-        # The `node` user of the node:24 images.
+        # The `node` user of the node:26 images.
         runAsUser: 1000
         runAsGroup: 1000
         fsGroup: 1000
