@@ -36,39 +36,29 @@ Prisma keeps its own records in the schema `prisma`: `signatures` (which contrac
 was last brought to), `ledger` and `contract`. `db migrate` decides what to apply from the
 signature alone.
 
-### The move from Prisma 8 rc.25 to rc.28
+### Builds from before Prisma 8 rc.28
 
-Prisma 8.0.0-rc.26 changed how every contract hash is computed and moved Prisma's records from
-the schema `prisma_contract` to `prisma`. A database that rc.25 or earlier signed therefore names
-a hash that is no longer in the migration graph. `deploy-migrate.sh` handles it: when
-`db verify --signature-only` reports the situation `releaseCandidateSchema`, it runs
-`db sign --no-advance-ref` before `db migrate`. `db sign` moves the records, checks the live
-schema against the contract and only then writes the signature, so it fails rather than mislabels
-a database that does not match. The first rollout on rc.28 moved the head from `69290de9…` to
-`0004bd8c…`.
+**Never `helm rollback` to, or redeploy, a commit older than `1e7fa8d`** (the upgrade to
+Prisma 8.0.0-rc.28, rolled out 2026-12-08). Until then Prisma kept its records in the schema
+`prisma_contract` and computed contract hashes by other rules. Such a build does not see the
+records in `prisma`: its init container would create an empty `prisma_contract` and apply every
+migration again from the first.
 
-- **Roll forward only.** A build from before the upgrade does not see the records in `prisma`:
-  its init container would create an empty `prisma_contract` and apply every migration again from
-  the first. Never `helm rollback` to, or redeploy, a commit older than the upgrade.
-- If a rollout stops after the records moved but before the signature was written, the next
-  `db migrate` fails with `MIGRATION.SIGNATURE_NOT_IN_GRAPH` and the guard no longer fires. Sign
-  by hand, then roll out again:
+### Signing by hand
 
-  ```sh
-  kubectl -n larpit-hardwood run hardwood-sign --rm -it --restart=Never \
-    --image=ghcr.io/con2/hardwood:<short sha>-migrate \
-    --overrides='{"spec":{"containers":[{"name":"sign","image":"ghcr.io/con2/hardwood:<short sha>-migrate","command":["node","src/bin/migrate.mjs","db","sign","--no-advance-ref"],"envFrom":[{"secretRef":{"name":"hardwood"}}]}]}}'
-  ```
+`db migrate` fails with `MIGRATION.SIGNATURE_NOT_IN_GRAPH` when the signature names a contract
+that no migration on disk leads to. `db sign` checks the live schema against a contract and only
+then writes the signature, so it fails rather than mislabels a database that does not match:
 
-  Without an argument `db sign` signs the current contract, which is right only when no migration
-  is pending on the database. Otherwise name the directory of the last migration it has applied
-  (`db sign --no-advance-ref <migration directory>`), and the rollout applies the rest.
+```sh
+kubectl -n larpit-hardwood run hardwood-sign --rm -it --restart=Never \
+  --image=ghcr.io/con2/hardwood:<short sha>-migrate \
+  --overrides='{"spec":{"containers":[{"name":"sign","image":"ghcr.io/con2/hardwood:<short sha>-migrate","command":["node","src/bin/migrate.mjs","db","sign","--no-advance-ref"],"envFrom":[{"secretRef":{"name":"hardwood"}}]}]}}'
+```
 
-- Once production has rolled out on rc.28, remove the guard from `deploy-migrate.sh`: left in
-  place it does nothing, but it is one more thing to read.
-
-Prisma states that the hash rules do not change again within Prisma 8, so later upgrades should
-not need any of this.
+Without an argument `db sign` signs the current contract, which is right only when no migration
+is pending on the database. Otherwise name the directory of the last migration it has applied
+(`db sign --no-advance-ref <migration directory>`), and the rollout applies the rest.
 
 ## Prerequisites per namespace
 
