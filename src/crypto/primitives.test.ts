@@ -14,6 +14,7 @@ import {
   generateSalt,
   hashToken,
   initialPasswordPattern,
+  isKdfParams,
   open,
   publicKeyFromPrivate,
   randomKey,
@@ -40,6 +41,7 @@ const cheapArgon2: KdfParams = {
   memory: 1024,
   passes: 1,
   parallelism: 1,
+  peppered: true,
 };
 
 describe("deriveKek", () => {
@@ -51,33 +53,32 @@ describe("deriveKek", () => {
     expect(Buffer.from(a).equals(Buffer.from(b))).toBe(true);
   });
 
-  it("depends on the password and the salt", async () => {
+  it("depends on the password, the salt and the pepper", async () => {
     const salt = generateSalt();
-    const a = await deriveKek("correct horse", salt, cheapArgon2);
-    const b = await deriveKek("correct horsf", salt, cheapArgon2);
-    const c = await deriveKek("correct horse", generateSalt(), cheapArgon2);
-    expect(Buffer.from(a).equals(Buffer.from(b))).toBe(false);
-    expect(Buffer.from(a).equals(Buffer.from(c))).toBe(false);
+    const a = await deriveKek("correct horse", salt, cheapArgon2, "pepper");
+    const same = await deriveKek("correct horse", salt, cheapArgon2, "pepper");
+    const others = [
+      await deriveKek("correct horsf", salt, cheapArgon2, "pepper"),
+      await deriveKek("correct horse", generateSalt(), cheapArgon2, "pepper"),
+      await deriveKek("correct horse", salt, cheapArgon2, "salt"),
+    ];
+    expect(Buffer.from(a).equals(Buffer.from(same))).toBe(true);
+    for (const other of others) {
+      expect(Buffer.from(a).equals(Buffer.from(other))).toBe(false);
+    }
   });
 
-  it("depends on the pepper when peppered", async () => {
-    const salt = generateSalt();
-    const peppered: KdfParams = { ...cheapArgon2, peppered: true };
-    const a = await deriveKek("correct horse", salt, peppered, "pepper");
-    const b = await deriveKek("correct horse", salt, peppered, "pepper");
-    const wrong = await deriveKek("correct horse", salt, peppered, "salt");
-    const unpeppered = await deriveKek("correct horse", salt, cheapArgon2);
-    expect(Buffer.from(a).equals(Buffer.from(b))).toBe(true);
-    expect(Buffer.from(a).equals(Buffer.from(wrong))).toBe(false);
-    expect(Buffer.from(a).equals(Buffer.from(unpeppered))).toBe(false);
-    await expect(deriveKek("correct horse", salt, peppered)).rejects.toThrow();
+  it("refuses to derive without a pepper", async () => {
+    await expect(
+      deriveKek("correct horse", generateSalt(), cheapArgon2, ""),
+    ).rejects.toThrow();
   });
 
   it("queues derivations beyond the concurrency limit and completes them all", async () => {
     const salt = generateSalt();
     const keys = await Promise.all(
       Array.from({ length: maxConcurrentKdf * 3 }, (_, i) =>
-        deriveKek(`pw${i}`, salt, cheapArgon2),
+        deriveKek(`pw${i}`, salt, cheapArgon2, "pepper"),
       ),
     );
     expect(new Set(keys.map((k) => Buffer.from(k).toString("hex"))).size).toBe(
@@ -85,14 +86,13 @@ describe("deriveKek", () => {
     );
   });
 
-  it("supports scrypt as a fallback", async () => {
-    const key = await deriveKek("pw", generateSalt(), {
-      algorithm: "scrypt",
-      N: 1024,
-      r: 8,
-      p: 1,
-    });
-    expect(key.length).toBe(32);
+  it("accepts only peppered Argon2id parameters", () => {
+    const { peppered: _, ...unpeppered } = cheapArgon2;
+    expect(isKdfParams(cheapArgon2)).toBe(true);
+    expect(isKdfParams(unpeppered)).toBe(false);
+    expect(isKdfParams({ algorithm: "scrypt", N: 1024, r: 8, p: 1 })).toBe(
+      false,
+    );
   });
 });
 
@@ -133,9 +133,9 @@ describe("wrap", () => {
     const { privateKey } = generateKeyPair();
     const wrapped = wrap(
       privateKey,
-      await deriveKek("right", salt, cheapArgon2),
+      await deriveKek("right", salt, cheapArgon2, "pepper"),
     );
-    const wrongKek = await deriveKek("wrong", salt, cheapArgon2);
+    const wrongKek = await deriveKek("wrong", salt, cheapArgon2, "pepper");
     expect(() => unwrap(wrapped, wrongKek)).toThrow(DecryptionError);
   });
 

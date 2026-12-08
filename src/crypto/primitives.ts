@@ -17,7 +17,6 @@ import {
   hkdfSync,
   randomBytes,
   randomInt,
-  scrypt,
   timingSafeEqual,
   type KeyObject,
 } from "node:crypto";
@@ -112,22 +111,15 @@ export const initialPasswordPattern =
 // ---------------------------------------------------------------------------------------------
 // Password → key encryption key
 
-export type KdfParams =
-  | {
-      algorithm: "argon2id";
-      /** KiB */
-      memory: number;
-      passes: number;
-      parallelism: number;
-      /** The deployment's `KDF_PEPPER` is Argon2's secret input. */
-      peppered?: true;
-    }
-  | {
-      algorithm: "scrypt";
-      N: number;
-      r: number;
-      p: number;
-    };
+export interface KdfParams {
+  algorithm: "argon2id";
+  /** KiB */
+  memory: number;
+  passes: number;
+  parallelism: number;
+  /** The deployment's `KDF_PEPPER` is Argon2's secret input. */
+  peppered: true;
+}
 
 /** OWASP's first Argon2id recommendation is 19 MiB × 2; we can afford more for ~60 users. */
 export const defaultKdfParams: KdfParams = {
@@ -145,22 +137,13 @@ export function generateSalt(): Uint8Array {
 export function isKdfParams(value: unknown): value is KdfParams {
   if (typeof value !== "object" || value === null) return false;
   const v = value as Record<string, unknown>;
-  if (v.algorithm === "argon2id") {
-    return (
-      typeof v.memory === "number" &&
-      typeof v.passes === "number" &&
-      typeof v.parallelism === "number" &&
-      (v.peppered === undefined || v.peppered === true)
-    );
-  }
-  if (v.algorithm === "scrypt") {
-    return (
-      typeof v.N === "number" &&
-      typeof v.r === "number" &&
-      typeof v.p === "number"
-    );
-  }
-  return false;
+  return (
+    v.algorithm === "argon2id" &&
+    typeof v.memory === "number" &&
+    typeof v.passes === "number" &&
+    typeof v.parallelism === "number" &&
+    v.peppered === true
+  );
 }
 
 /**
@@ -184,12 +167,11 @@ async function withKdfSlot<T>(fn: () => Promise<T>): Promise<T> {
   }
 }
 
-/** `pepper` is required when `params` are peppered and ignored otherwise. */
 export function deriveKek(
   password: string,
   salt: Uint8Array,
   params: KdfParams,
-  pepper?: string,
+  pepper: string,
 ): Promise<Uint8Array> {
   return withKdfSlot(() => deriveKekNow(password, salt, params, pepper));
 }
@@ -198,44 +180,27 @@ function deriveKekNow(
   password: string,
   salt: Uint8Array,
   params: KdfParams,
-  pepper: string | undefined,
+  pepper: string,
 ): Promise<Uint8Array> {
   return new Promise((resolve, reject) => {
-    switch (params.algorithm) {
-      case "argon2id":
-        if (params.peppered && !pepper) {
-          reject(new Error("The KDF parameters require a pepper"));
-          return;
-        }
-        argon2(
-          "argon2id",
-          {
-            message: Buffer.from(password, "utf8"),
-            nonce: salt,
-            memory: params.memory,
-            passes: params.passes,
-            parallelism: params.parallelism,
-            tagLength: keyLength,
-            ...(params.peppered && { secret: Buffer.from(pepper!, "utf8") }),
-          },
-          (err, key) => (err ? reject(err) : resolve(key)),
-        );
-        return;
-      case "scrypt":
-        scrypt(
-          Buffer.from(password, "utf8"),
-          salt,
-          keyLength,
-          {
-            N: params.N,
-            r: params.r,
-            p: params.p,
-            maxmem: 256 * params.N * params.r,
-          },
-          (err, key) => (err ? reject(err) : resolve(key)),
-        );
-        return;
+    // Argon2 accepts an empty secret, which would silently derive an unpeppered key.
+    if (!pepper) {
+      reject(new Error("The KDF requires a pepper"));
+      return;
     }
+    argon2(
+      "argon2id",
+      {
+        message: Buffer.from(password, "utf8"),
+        nonce: salt,
+        memory: params.memory,
+        passes: params.passes,
+        parallelism: params.parallelism,
+        tagLength: keyLength,
+        secret: Buffer.from(pepper, "utf8"),
+      },
+      (err, key) => (err ? reject(err) : resolve(key)),
+    );
   });
 }
 
