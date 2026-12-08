@@ -26,7 +26,7 @@
     "prepare": "husky"
   },
   "dependencies": {
-    "@con2/components": "github:con2/components#v5.3.0",
+    "@con2/components": "github:con2/components#v5.3.1",
     "@prisma/orm-postgres": "8.0.0-rc.25",
     "@zxcvbn-ts/core": "4.3.0",
     "@zxcvbn-ts/language-common": "4.2.0",
