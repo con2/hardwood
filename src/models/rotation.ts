@@ -20,6 +20,8 @@ import {
 } from "@/crypto/primitives";
 import {
   feedbackMac,
+  isAuthenticFeedback,
+  isAuthenticRecord,
   recordMac,
   rewriteEventSettingsAndSurveys,
   verifyGmKey,
@@ -27,6 +29,17 @@ import {
 import { db, type Transaction } from "@/prisma/db";
 
 type RotationKeys = AudienceKeys & { gmKey: Uint8Array };
+
+/** Rows whose mac does not verify under the current INVITEE key, or records in an old format. */
+export class UnauthenticRows extends Error {
+  constructor(
+    readonly recordIds: string[],
+    readonly feedbackIds: string[],
+  ) {
+    super("Some rows do not verify under the INVITEE key");
+    this.name = "UnauthenticRows";
+  }
+}
 
 /** Both audience keys wrapped under the recovery key, which may be a new one. */
 function recoveryWraps(
@@ -101,7 +114,8 @@ export async function rotateGmKey(
 /**
  * Replaces the INVITEE audience key: re-wraps every record, event settings and survey data key
  * under the new key, recomputes record and feedback macs and key bindings (all derive from it),
- * seals it to every user and signs everyone out.
+ * seals it to every user and signs everyone out. Throws `UnauthenticRows`, changing nothing, if
+ * any record or feedback does not verify under the current key.
  */
 export async function rotateInviteeKey(
   keys: RotationKeys,
@@ -111,7 +125,25 @@ export async function rotateInviteeKey(
   const nextKey = randomKey();
 
   await db.transaction(async (tx: Transaction) => {
-    for (const row of await tx.orm.public.EncryptedRecord.all()) {
+    const records = await tx.orm.public.EncryptedRecord.all();
+    const feedbacks = await tx.orm.public.Feedback.all();
+
+    // The new macs vouch for every row, so a row the current key does not vouch for must not
+    // get one: that would turn a forgery into a record readers accept.
+    const badRecords = records.filter(
+      (row) => !isAuthenticRecord(row, keys.inviteeKey),
+    );
+    const badFeedbacks = feedbacks.filter(
+      (row) => !isAuthenticFeedback(row, keys.inviteeKey),
+    );
+    if (badRecords.length > 0 || badFeedbacks.length > 0) {
+      throw new UnauthenticRows(
+        badRecords.map((row) => row.id),
+        badFeedbacks.map((row) => row.id),
+      );
+    }
+
+    for (const row of records) {
       await tx.orm.public.EncryptedRecord.where({ id: row.id }).update({
         inviteeKeyWrap: row.inviteeKeyWrap
           ? wrap(unwrap(row.inviteeKeyWrap, keys.inviteeKey), nextKey)
@@ -120,7 +152,7 @@ export async function rotateInviteeKey(
       });
     }
 
-    for (const row of await tx.orm.public.Feedback.all()) {
+    for (const row of feedbacks) {
       await tx.orm.public.Feedback.where({ id: row.id }).update({
         mac: feedbackMac(row.id, row.ciphertext, nextKey),
       });

@@ -170,7 +170,8 @@ recovery key is generated and printed once: the old one stops working.
   Until `GM_PUBLIC_KEY` matches, GM pages fail, and invitees would seal new data to the old key.
 - INVITEE rotation re-wraps every INVITEE data key, recomputes record and feedback macs and key
   bindings and
-  signs everyone out. No deploy is needed.
+  signs everyone out. No deploy is needed. It refuses to run, listing the rows, if any record or
+  feedback does not verify under the current key: such a row did not come from an invitee.
 
 ## Security notes
 

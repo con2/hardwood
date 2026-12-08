@@ -1,12 +1,22 @@
+import { randomUUID } from "node:crypto";
+
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import type { Keys } from "@/crypto/keys";
-import { fromBase64Url, randomKey, toBase64Url } from "@/crypto/primitives";
+import {
+  encryptJson,
+  fromBase64Url,
+  publicKeyFromPrivate,
+  randomKey,
+  seal,
+  toBase64Url,
+} from "@/crypto/primitives";
 import {
   CannotDecrypt,
   readAllFeedback,
   readEventSettings,
   readRecord,
+  recordMac,
   writeFeedback,
   writeRecord,
 } from "@/crypto/records";
@@ -111,6 +121,39 @@ describe("audience key rotation", () => {
     expect(Buffer.from(recovered.gmKey).equals(Buffer.from(gm.gmKey!))).toBe(
       true,
     );
+  });
+
+  it("refuses to rotate the INVITEE key over a forged record", async () => {
+    const keys = await unlockWithRecoveryKey(init.recoveryKey);
+    // Anyone with database write access can seal a data key to the GM public key, but not
+    // compute the mac.
+    const identity = {
+      id: randomUUID(),
+      kind: RecordKind.PLAYER_ATTRIBUTES,
+      ownerId: alice.userId,
+    };
+    const dataKey = randomKey();
+    const ciphertext = encryptJson({}, dataKey, identity);
+    await db.orm.public.EncryptedRecord.create({
+      ...identity,
+      ciphertext,
+      gmKeyWrap: seal(dataKey, publicKeyFromPrivate(keys.gmKey)),
+      mac: recordMac(identity, ciphertext, randomKey()),
+    });
+    try {
+      await expect(rotateInviteeKey(keys, randomKey())).rejects.toMatchObject({
+        name: "UnauthenticRows",
+        recordIds: [identity.id],
+        feedbackIds: [],
+      });
+      // Nothing moved: the recovery key still opens the same INVITEE key.
+      const after = await unlockWithRecoveryKey(init.recoveryKey);
+      expect(
+        Buffer.from(after.inviteeKey).equals(Buffer.from(keys.inviteeKey)),
+      ).toBe(true);
+    } finally {
+      await db.orm.public.EncryptedRecord.where({ id: identity.id }).delete();
+    }
   });
 
   it("replaces the INVITEE key under a new recovery key", async () => {

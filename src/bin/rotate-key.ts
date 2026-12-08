@@ -15,7 +15,11 @@ import { parseArgs } from "node:util";
 import { cliSecret } from "@/config";
 import { fromBase64Url, randomKey, toBase64Url } from "@/crypto/primitives";
 import { GmKeyMismatch } from "@/crypto/records";
-import { rotateGmKey, rotateInviteeKey } from "@/models/rotation";
+import {
+  rotateGmKey,
+  rotateInviteeKey,
+  UnauthenticRows,
+} from "@/models/rotation";
 import { pool } from "@/prisma/pool";
 
 import { runCli, unlock, UsageError } from "./unlock";
@@ -58,6 +62,16 @@ async function main() {
       lines.push("INVITEE key rotated. Everyone signs in again.");
     }
   } catch (error) {
+    if (error instanceof UnauthenticRows) {
+      throw new UsageError(
+        [
+          "These rows do not verify under the INVITEE key: someone may have written them straight",
+          "into the database. Nothing was changed; investigate and delete them before rotating.",
+          ...error.recordIds.map((id) => `  encrypted_record ${id}`),
+          ...error.feedbackIds.map((id) => `  feedback ${id}`),
+        ].join("\n"),
+      );
+    }
     if (error instanceof GmKeyMismatch) {
       throw new UsageError(
         "Event.gmPublicKey (or GM_PUBLIC_KEY) does not match the GM key. Nothing was changed.",

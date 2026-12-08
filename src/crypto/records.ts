@@ -195,15 +195,21 @@ export function recordMac(
   );
 }
 
-function verifyRecordMac(row: RecordRow, inviteeKey: Uint8Array): boolean {
-  return hmacEquals(row.mac, recordMac(row, row.ciphertext, inviteeKey));
+/**
+ * Whether an invitee wrote the record. Records of format version 1 (aad = id, no mac) are
+ * refused whatever their mac: anyone who can seal to the GM key could have written one.
+ */
+export function isAuthenticRecord(
+  row: RecordRow,
+  inviteeKey: Uint8Array,
+): boolean {
+  return (
+    blobVersion(row.ciphertext) === recordFormatVersion &&
+    hmacEquals(row.mac, recordMac(row, row.ciphertext, inviteeKey))
+  );
 }
 
-/**
- * Throws `CannotDecrypt` unless the caller's keys open the record and its mac verifies. Records
- * of format version 1 (aad = id, no mac) are refused: anyone who can seal to the GM key could
- * have written one.
- */
+/** Throws `CannotDecrypt` unless the caller's keys open the record and it is authentic. */
 function decryptRecord<K extends RecordKind>(
   row: RecordRow,
   keys: AudienceKeys | Keys,
@@ -211,10 +217,7 @@ function decryptRecord<K extends RecordKind>(
   const dataKey = openDataKey(row, row.ownerId, keys);
   if (!dataKey) throw new CannotDecrypt(row.kind);
   try {
-    if (
-      blobVersion(row.ciphertext) !== recordFormatVersion ||
-      !verifyRecordMac(row, keys.inviteeKey)
-    ) {
+    if (!isAuthenticRecord(row, keys.inviteeKey)) {
       throw new CannotDecrypt(row.kind);
     }
     return decryptJson<RecordContents[K]>(row.ciphertext, dataKey, row);
@@ -349,6 +352,13 @@ export function feedbackMac(
   return hmac(deriveSubkey(inviteeKey, feedbackMacInfo), `${id}|${ciphertext}`);
 }
 
+export function isAuthenticFeedback(
+  row: { id: string; ciphertext: string; mac: string },
+  inviteeKey: Uint8Array,
+): boolean {
+  return hmacEquals(row.mac, feedbackMac(row.id, row.ciphertext, inviteeKey));
+}
+
 /**
  * Stores feedback readable by the GMs only. Nothing in the row refers to the writer: it has no
  * owner, no SELF wrap and no timestamps.
@@ -376,9 +386,7 @@ export async function readAllFeedback(
 ): Promise<(Feedback & { id: string })[]> {
   const rows = await q.orm.public.Feedback.all();
   return rows.map((row) => {
-    if (
-      !hmacEquals(row.mac, feedbackMac(row.id, row.ciphertext, keys.inviteeKey))
-    ) {
+    if (!isAuthenticFeedback(row, keys.inviteeKey)) {
       throw new CannotDecrypt("feedback");
     }
     const dataKey =
