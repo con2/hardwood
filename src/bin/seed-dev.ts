@@ -342,13 +342,13 @@ async function main() {
 
     if (person.state === "invited") continue;
     if (person.state === "revoked") {
-      await db.orm.public.User.where({ id: invite.userId }).update({
+      await db.orm.public.User.where({ id: invite.userId }).updateFirst({
         status: UserStatus.REVOKED,
       });
       continue;
     }
     // Accepted, with the seed password kept as their own.
-    await db.orm.public.User.where({ id: invite.userId }).update({
+    await db.orm.public.User.where({ id: invite.userId }).updateFirst({
       status:
         person.state === "withdrawn"
           ? UserStatus.WITHDRAWN

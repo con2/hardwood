@@ -143,7 +143,7 @@ describe("anonymous feedback", () => {
 
   it("refuses a row whose mac does not verify", async () => {
     const [row] = await db.orm.public.Feedback.all();
-    await db.orm.public.Feedback.where({ id: row.id }).update({
+    await db.orm.public.Feedback.where({ id: row.id }).updateFirst({
       mac: row.mac.replace(/^./, (c) => (c === "A" ? "B" : "A")),
     });
     await expect(listFeedback(gmKeys)).rejects.toThrow(CannotDecrypt);

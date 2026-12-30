@@ -76,20 +76,20 @@ export async function rotateGmKey(
     for (const row of await tx.orm.public.EncryptedRecord.where((r) =>
       r.gmKeyWrap.isNotNull(),
     ).all()) {
-      await tx.orm.public.EncryptedRecord.where({ id: row.id }).update({
+      await tx.orm.public.EncryptedRecord.where({ id: row.id }).updateFirst({
         gmKeyWrap: seal(open(row.gmKeyWrap!, keys.gmKey), next.publicKey),
       });
     }
 
     for (const row of await tx.orm.public.Feedback.all()) {
-      await tx.orm.public.Feedback.where({ id: row.id }).update({
+      await tx.orm.public.Feedback.where({ id: row.id }).updateFirst({
         gmKeyWrap: seal(open(row.gmKeyWrap, keys.gmKey), next.publicKey),
       });
     }
 
     for (const user of await tx.orm.public.User.all()) {
       const isGm = user.isGm && user.id !== demote;
-      await tx.orm.public.User.where({ id: user.id }).update({
+      await tx.orm.public.User.where({ id: user.id }).updateFirst({
         invitationTokenWrap: seal(
           open(user.invitationTokenWrap, keys.gmKey),
           next.publicKey,
@@ -102,7 +102,7 @@ export async function rotateGmKey(
       });
     }
 
-    await tx.orm.public.Event.where({ id: 1 }).update({
+    await tx.orm.public.Event.where({ id: 1 }).updateFirst({
       gmPublicKey: toBase64Url(next.publicKey),
       ...recoveryWraps(keys.inviteeKey, next.privateKey, recoveryKey),
     });
@@ -144,7 +144,7 @@ export async function rotateInviteeKey(
     }
 
     for (const row of records) {
-      await tx.orm.public.EncryptedRecord.where({ id: row.id }).update({
+      await tx.orm.public.EncryptedRecord.where({ id: row.id }).updateFirst({
         inviteeKeyWrap: row.inviteeKeyWrap
           ? wrap(unwrap(row.inviteeKeyWrap, keys.inviteeKey), nextKey)
           : null,
@@ -153,7 +153,7 @@ export async function rotateInviteeKey(
     }
 
     for (const row of feedbacks) {
-      await tx.orm.public.Feedback.where({ id: row.id }).update({
+      await tx.orm.public.Feedback.where({ id: row.id }).updateFirst({
         mac: feedbackMac(row.id, row.ciphertext, nextKey),
       });
     }
@@ -162,14 +162,14 @@ export async function rotateInviteeKey(
 
     for (const user of await tx.orm.public.User.all()) {
       const publicKey = verifiedPublicKey(user, keys.inviteeKey);
-      await tx.orm.public.User.where({ id: user.id }).update({
+      await tx.orm.public.User.where({ id: user.id }).updateFirst({
         inviteeKeyWrap: seal(nextKey, publicKey),
         publicKeyBinding: bindPublicKey(user.id, publicKey, nextKey),
         sessionEpoch: user.sessionEpoch + 1,
       });
     }
 
-    await tx.orm.public.Event.where({ id: 1 }).update(
+    await tx.orm.public.Event.where({ id: 1 }).updateFirst(
       recoveryWraps(nextKey, keys.gmKey, recoveryKey),
     );
   });

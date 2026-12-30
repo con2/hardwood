@@ -18,7 +18,7 @@ export async function withdraw(userId: string): Promise<void> {
   await db.transaction(async (tx: Transaction) => {
     const user = await getUser(userId, tx);
     if (!user || !canWithdraw({ user })) throw new Forbidden();
-    await tx.orm.public.User.where({ id: userId }).update({
+    await tx.orm.public.User.where({ id: userId }).updateFirst({
       status: UserStatus.WITHDRAWN,
     });
   });

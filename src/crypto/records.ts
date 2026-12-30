@@ -303,7 +303,7 @@ export async function writeRecord<K extends RecordKind>(
     ...wraps,
   };
   if (existing) {
-    await tx.orm.public.EncryptedRecord.where({ id: existing.id }).update(
+    await tx.orm.public.EncryptedRecord.where({ id: existing.id }).updateFirst(
       sealed,
     );
   } else {
@@ -328,7 +328,7 @@ export async function rewrapSelfKeys(
     if (!row.gmKeyWrap) throw new CannotDecrypt(row.kind);
     const dataKey = tryOpen(() => open(row.gmKeyWrap!, gmKey));
     if (!dataKey) throw new CannotDecrypt(row.kind);
-    await tx.orm.public.EncryptedRecord.where({ id: row.id }).update({
+    await tx.orm.public.EncryptedRecord.where({ id: row.id }).updateFirst({
       selfKeyWrap: seal(dataKey, newPublicKey),
     });
   }
@@ -440,7 +440,7 @@ export async function writeEventSettings(
   if (!event) throw new NotInitialized();
   const dataKey =
     tryOpen(() => unwrap(event.inviteeKeyWrap, keys.inviteeKey)) ?? randomKey();
-  await q.orm.public.Event.where({ id: 1 }).update({
+  await q.orm.public.Event.where({ id: 1 }).updateFirst({
     ciphertext: encryptJson(settings, dataKey, eventAad),
     inviteeKeyWrap: wrap(dataKey, keys.inviteeKey),
   });
@@ -487,7 +487,7 @@ export async function writeSurvey(
     inviteeKeyWrap: wrap(dataKey, keys.inviteeKey),
   };
   if (existing) {
-    await q.orm.public.Survey.where({ slug }).update(data);
+    await q.orm.public.Survey.where({ slug }).updateFirst(data);
   } else {
     await q.orm.public.Survey.create({ slug, ...data });
   }
@@ -506,7 +506,7 @@ export async function rewriteEventSettingsAndSurveys(
   const event = await q.orm.public.Event.first({ id: 1 });
   if (!event) throw new NotInitialized();
   const eventKey = unwrap(event.inviteeKeyWrap, keys.inviteeKey);
-  await q.orm.public.Event.where({ id: 1 }).update({
+  await q.orm.public.Event.where({ id: 1 }).updateFirst({
     ciphertext: encryptJson(
       decryptJson(event.ciphertext, eventKey, eventAad),
       eventKey,
@@ -516,7 +516,7 @@ export async function rewriteEventSettingsAndSurveys(
   });
   for (const survey of await q.orm.public.Survey.all()) {
     const surveyKey = unwrap(survey.inviteeKeyWrap, keys.inviteeKey);
-    await q.orm.public.Survey.where({ slug: survey.slug }).update({
+    await q.orm.public.Survey.where({ slug: survey.slug }).updateFirst({
       ciphertext: encryptJson(
         decryptJson(survey.ciphertext, surveyKey, survey.slug),
         surveyKey,

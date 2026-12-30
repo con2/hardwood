@@ -10,7 +10,7 @@ export async function getPrivacyPolicy(): Promise<string> {
 
 /** GM only (the caller checks). Stored in plaintext, see `getPrivacyPolicy`. */
 export async function setPrivacyPolicy(markdown: string): Promise<void> {
-  await db.orm.public.Event.where({ id: 1 }).update({
+  await db.orm.public.Event.where({ id: 1 }).updateFirst({
     privacyPolicy: markdown,
   });
 }

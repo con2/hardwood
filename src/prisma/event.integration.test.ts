@@ -6,12 +6,12 @@ import { pool } from "./pool";
 
 describe("Event", () => {
   afterAll(async () => {
-    await db.orm.public.Event.where({ id: 1 }).delete();
+    await db.orm.public.Event.where({ id: 1 }).deleteFirst();
     await pool.end();
   });
 
   it("inserts and reads back the singleton row", async () => {
-    await db.orm.public.Event.where({ id: 1 }).delete();
+    await db.orm.public.Event.where({ id: 1 }).deleteFirst();
     await db.orm.public.Event.create({
       id: 1,
       ciphertext: "ciphertext",
@@ -30,7 +30,7 @@ describe("Event", () => {
     expect(Number.isNaN(event.createdAt.getTime())).toBe(false);
     expect(event.updatedAt).toBeInstanceOf(Date);
 
-    await db.orm.public.Event.where({ id: 1 }).delete();
+    await db.orm.public.Event.where({ id: 1 }).deleteFirst();
     expect(await db.orm.public.Event.first({ id: 1 })).toBeNull();
   });
 });

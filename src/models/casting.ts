@@ -77,7 +77,7 @@ export async function recomputeCastingResults(
     .all();
   for (const row of stale) {
     if (!decisions.has(row.ownerId)) {
-      await tx.orm.public.EncryptedRecord.where({ id: row.id }).delete();
+      await tx.orm.public.EncryptedRecord.where({ id: row.id }).deleteFirst();
     }
   }
 }

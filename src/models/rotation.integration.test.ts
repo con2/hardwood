@@ -152,7 +152,9 @@ describe("audience key rotation", () => {
         Buffer.from(after.inviteeKey).equals(Buffer.from(keys.inviteeKey)),
       ).toBe(true);
     } finally {
-      await db.orm.public.EncryptedRecord.where({ id: identity.id }).delete();
+      await db.orm.public.EncryptedRecord.where({
+        id: identity.id,
+      }).deleteFirst();
     }
   });
 

@@ -167,7 +167,7 @@ export async function setUiStatus(
 
     const next = applyUiStatus(to, attributes.castingDecision);
     if (next.status !== user.status) {
-      await tx.orm.public.User.where({ id: userId }).update({
+      await tx.orm.public.User.where({ id: userId }).updateFirst({
         status: next.status,
       });
     }
@@ -332,7 +332,7 @@ async function removeUsers(
   }
 
   for (const userId of userIds) {
-    await tx.orm.public.User.where({ id: userId }).delete();
+    await tx.orm.public.User.where({ id: userId }).deleteFirst();
   }
 }
 

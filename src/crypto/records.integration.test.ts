@@ -167,7 +167,7 @@ describe("encrypted records", () => {
     await db.orm.public.EncryptedRecord.where({
       kind: RecordKind.VETTING_RESPONSE,
       ownerId: bob.userId,
-    }).update({
+    }).updateFirst({
       ciphertext: rowA!.ciphertext,
       inviteeKeyWrap: rowA!.inviteeKeyWrap,
     });
@@ -286,7 +286,7 @@ describe("encrypted records", () => {
     // A database writer replaces Bob's public key with one of their own.
     const original = await db.orm.public.User.first({ id: bob.userId });
     const attacker = generateKeyPair();
-    await db.orm.public.User.where({ id: bob.userId }).update({
+    await db.orm.public.User.where({ id: bob.userId }).updateFirst({
       publicKey: toBase64Url(attacker.publicKey),
     });
     try {
@@ -300,7 +300,7 @@ describe("encrypted records", () => {
         ),
       ).rejects.toThrow(UnboundKey);
     } finally {
-      await db.orm.public.User.where({ id: bob.userId }).update({
+      await db.orm.public.User.where({ id: bob.userId }).updateFirst({
         publicKey: original!.publicKey,
       });
     }

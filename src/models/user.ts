@@ -176,7 +176,7 @@ export async function promoteToGm(
   const gmKey = requireGmKey(keys);
   const user = await getUser(userId, q);
   if (!user) throw new Error("User not found");
-  await q.orm.public.User.where({ id: userId }).update({
+  await q.orm.public.User.where({ id: userId }).updateFirst({
     isGm: true,
     gmKeyWrap: seal(gmKey, verifiedPublicKey(user, keys.inviteeKey)),
   });
@@ -220,7 +220,7 @@ export async function signIn(
     const lockedUntil =
       minutes > 0 ? new Date(now.getTime() + minutes * 60_000) : null;
     if (lockedUntil) {
-      await db.orm.public.User.where({ id: user.id }).update({
+      await db.orm.public.User.where({ id: user.id }).updateFirst({
         lockedUntil: lockedUntil.toISOString(),
       });
     }
@@ -230,7 +230,7 @@ export async function signIn(
   }
 
   if (user.failedSignIns > 0 || user.lockedUntil) {
-    await db.orm.public.User.where({ id: user.id }).update({
+    await db.orm.public.User.where({ id: user.id }).updateFirst({
       failedSignIns: 0,
       lockedUntil: null,
     });
@@ -272,7 +272,7 @@ export async function acceptInvitation(
   const trimmedName = name.trim();
 
   await db.transaction(async (tx: Transaction) => {
-    await tx.orm.public.User.where({ id: user.id }).update({
+    await tx.orm.public.User.where({ id: user.id }).updateFirst({
       ...encrypted,
       passwordPending: false,
       // A post-reset password set leaves the status alone.
@@ -317,7 +317,7 @@ export async function changePassword(
   if (!privateKey) return { ok: false, reason: "wrongPassword" };
 
   const sessionEpoch = user.sessionEpoch + 1;
-  await db.orm.public.User.where({ id: user.id }).update({
+  await db.orm.public.User.where({ id: user.id }).updateFirst({
     ...(await encryptPrivateKey(privateKey, newPassword)),
     sessionEpoch,
   });
@@ -352,7 +352,7 @@ export async function resetPassword(
   const encrypted = await encryptPrivateKey(privateKey, initialPassword);
 
   await db.transaction(async (tx: Transaction) => {
-    await tx.orm.public.User.where({ id: userId }).update({
+    await tx.orm.public.User.where({ id: userId }).updateFirst({
       publicKey: toBase64Url(publicKey),
       publicKeyBinding: bindPublicKey(userId, publicKey, keys.inviteeKey),
       ...encrypted,

@@ -28,7 +28,7 @@ create database larpithardwood owner larpithardwood template template0 encoding 
 ```
 
 The `migrate` init container runs `src/bin/deploy-migrate.sh` on every rollout: `migration check`,
-then `db migrate`. **Never run `prisma db update` (or `db init`) against the production
+`db migrate`, then `db sign`. **Never run `prisma db update` (or `db init`) against the production
 database**: it plans destructive changes from the contract instead of applying the reviewed
 migrations.
 

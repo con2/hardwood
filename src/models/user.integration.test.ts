@@ -154,7 +154,7 @@ describe("users", () => {
   });
 
   it("signs in with the right password once the lock expires", async () => {
-    await db.orm.public.User.where({ id: invitee.userId }).update({
+    await db.orm.public.User.where({ id: invitee.userId }).updateFirst({
       lockedUntil: new Date(Date.now() - 1000).toISOString(),
     });
     const result = await signIn(invitee.token, invitee.initialPassword);
@@ -330,7 +330,7 @@ describe("users", () => {
       gmKeys,
     );
     // A database writer replaces the public key with one of their own.
-    await db.orm.public.User.where({ id: invite.userId }).update({
+    await db.orm.public.User.where({ id: invite.userId }).updateFirst({
       publicKey: toBase64Url(generateKeyPair().publicKey),
     });
     await expect(promoteToGm(invite.userId, gmKeys)).rejects.toThrow(
@@ -344,7 +344,7 @@ describe("users", () => {
       { discordHandle: "gone", isGm: false },
       gmKeys,
     );
-    await db.orm.public.User.where({ id: revoked.userId }).update({
+    await db.orm.public.User.where({ id: revoked.userId }).updateFirst({
       status: UserStatus.REVOKED,
     });
     expect(await signIn(revoked.token, "wrong")).toEqual({
